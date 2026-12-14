@@ -52,7 +52,7 @@ fn index_path(state: &AppState) -> std::path::PathBuf {
 }
 
 fn load_index(state: &AppState) -> Vec<SavedSkin> {
-    util::read_json(&index_path(state)).unwrap_or_default()
+    util::read_json_or_default(&index_path(state))
 }
 
 fn save_index(state: &AppState, skins: &[SavedSkin]) -> Result<()> {
@@ -159,12 +159,40 @@ async fn profile_view(state: &AppState, profile: McProfile) -> ProfileView {
 
 #[tauri::command]
 pub async fn get_profile(state: State<'_, Arc<AppState>>) -> Result<ProfileView> {
-    let (_, token) = auth::access_token(&state).await?;
+    match live_profile(&state).await {
+        Ok(view) => Ok(view),
+        Err(e) => saved_profile(&state).await.ok_or(e),
+    }
+}
+
+async fn live_profile(state: &AppState) -> Result<ProfileView> {
+    let (_, token) = auth::access_token(state).await?;
     let Some(profile) = auth::fetch_profile(&state.http, &token).await? else {
         bail!("This account has no Minecraft profile (it doesn't own Java Edition).");
     };
-    keep_account_name(&state, &profile);
-    Ok(profile_view(&state, profile).await)
+    keep_account_name(state, &profile);
+    Ok(profile_view(state, profile).await)
+}
+
+async fn saved_profile(state: &AppState) -> Option<ProfileView> {
+    let active = state.settings().active_account;
+    let accounts = auth::load_accounts(state);
+    let account = accounts
+        .iter()
+        .find(|a| active.as_deref() == Some(a.uuid.as_str()))
+        .or_else(|| accounts.first())?;
+    let url = account.skin_url.as_deref()?;
+    Some(ProfileView {
+        uuid: account.uuid.clone(),
+        name: account.name.clone(),
+        skin_data_url: Some(texture_data_url(state, url).await?),
+        skin_model: if account.skin_variant.as_deref().is_some_and(|v| v.eq_ignore_ascii_case("slim")) {
+            "slim".into()
+        } else {
+            "classic".into()
+        },
+        capes: Vec::new(),
+    })
 }
 
 fn keep_account_name(state: &AppState, profile: &McProfile) {

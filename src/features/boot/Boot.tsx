@@ -36,8 +36,8 @@ export function Boot({ onReady }: { onReady: () => void }) {
     (async () => {
       try {
         mark(0, "running");
-        const settings = await useSettings.getState().load();
         await wireEvents();
+        const settings = await useSettings.getState().load();
         mark(0, "done");
         if (cancelled) return;
 
