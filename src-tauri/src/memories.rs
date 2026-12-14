@@ -563,7 +563,7 @@ fn first_sighting(state: &AppState, world: &str, kind: &str) -> bool {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let path = dir(state).join("sightings.json");
-    let mut all: HashMap<String, Vec<String>> = util::read_json(&path).unwrap_or_default();
+    let mut all: HashMap<String, Vec<String>> = util::read_json_or_default(&path);
     let seen = all.entry(world.to_string()).or_default();
     if seen.iter().any(|k| k == kind) {
         return false;
