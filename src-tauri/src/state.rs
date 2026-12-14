@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
@@ -24,6 +25,8 @@ pub struct AppState {
     pub app: AppHandle,
     pub root: PathBuf,
     settings: RwLock<Settings>,
+    settings_loaded: AtomicBool,
+    settings_write: Mutex<()>,
     pub http: reqwest::Client,
     pub tasks: Tasks,
     pub running: Mutex<HashMap<String, RunningGame>>,
@@ -36,8 +39,10 @@ pub struct AppState {
 impl AppState {
     pub fn new(app: AppHandle, root: PathBuf) -> Result<Arc<Self>> {
         std::fs::create_dir_all(&root)?;
-        let mut settings = Settings::load(&root.join("settings.json"));
-        if settings.msa_client_id.as_deref().map(str::trim) == Some(crate::auth::builtin_client_id().as_str()) {
+        let loaded = Settings::load(&root.join("settings.json"));
+        let settings_loaded = loaded.is_some();
+        let mut settings = loaded.unwrap_or_default();
+        if settings_loaded && settings.msa_client_id.as_deref().map(str::trim) == Some(crate::auth::builtin_client_id().as_str()) {
             settings.msa_client_id = None;
             let _ = util::write_json(&root.join("settings.json"), &settings);
         }
@@ -52,6 +57,8 @@ impl AppState {
             app,
             root,
             settings: RwLock::new(settings),
+            settings_loaded: AtomicBool::new(settings_loaded),
+            settings_write: Mutex::new(()),
             http,
             running: Mutex::new(HashMap::new()),
             launching: Mutex::new(HashSet::new()),
@@ -65,16 +72,46 @@ impl AppState {
         self.settings.read().expect("settings lock").clone()
     }
 
-    pub fn replace_settings(&self, settings: Settings) -> Result<()> {
-        util::write_json(&self.root.join("settings.json"), &settings)?;
+    pub fn settings_loaded(&self) -> bool {
+        self.settings_loaded.load(Ordering::SeqCst)
+    }
+
+    pub fn recover_settings(&self) -> bool {
+        let _guard = self.settings_write.lock().unwrap_or_else(|e| e.into_inner());
+        if self.settings_loaded() {
+            return true;
+        }
+        let Some(settings) = Settings::load(&self.root.join("settings.json")) else {
+            return false;
+        };
+        *self.settings.write().expect("settings lock") = settings.clone();
+        self.settings_loaded.store(true, Ordering::SeqCst);
+        let _ = self.app.emit("settings://changed", &settings);
+        let _ = self.app.emit("instances://changed", ());
+        true
+    }
+
+    fn store_settings(&self, settings: Settings) -> Result<()> {
+        if self.settings_loaded() {
+            util::write_json(&self.root.join("settings.json"), &settings)?;
+        }
         *self.settings.write().expect("settings lock") = settings;
         Ok(())
     }
 
+    pub fn replace_settings(&self, settings: Settings) -> Result<()> {
+        let _guard = self.settings_write.lock().unwrap_or_else(|e| e.into_inner());
+        self.store_settings(settings)
+    }
+
     pub fn update_settings(&self, f: impl FnOnce(&mut Settings)) -> Result<Settings> {
-        let mut s = self.settings();
-        f(&mut s);
-        self.replace_settings(s.clone())?;
+        let s = {
+            let _guard = self.settings_write.lock().unwrap_or_else(|e| e.into_inner());
+            let mut s = self.settings();
+            f(&mut s);
+            self.store_settings(s.clone())?;
+            s
+        };
         let _ = self.app.emit("settings://changed", &s);
         Ok(s)
     }

@@ -60,6 +60,20 @@ pub fn run() {
             allow_asset_dirs(&state);
             let _ = std::fs::remove_dir_all(state.cache_dir().join("clips"));
             presence::start(state.clone());
+            if !state.settings_loaded() {
+                let st = state.clone();
+                std::thread::spawn(move || {
+                    let mut wait = 1;
+                    loop {
+                        std::thread::sleep(std::time::Duration::from_secs(wait));
+                        if st.recover_settings() {
+                            allow_asset_dirs(&st);
+                            return;
+                        }
+                        wait = (wait * 2).min(30);
+                    }
+                });
+            }
             app.manage::<Arc<AppState>>(state);
             Ok(())
         })

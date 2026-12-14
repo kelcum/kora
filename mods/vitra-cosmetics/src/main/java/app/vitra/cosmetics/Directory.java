@@ -143,7 +143,8 @@ public final class Directory {
                 cape = new Cape(c.get("id").getAsString(), c.get("url").getAsString(), c.get("w").getAsInt(),
                     c.get("h").getAsInt(), c.get("frames").getAsInt(), c.get("delay").getAsInt());
             }
-            String badge = o.has("badge") ? o.get("badge").getAsString() : "vitra";
+            JsonElement b = o.get("badge");
+            String badge = b == null ? "vitra" : b.isJsonNull() ? null : b.getAsString();
             players.put(id, new Entry(true, o.get("online").getAsBoolean(), badge, cape, now));
         }
     }

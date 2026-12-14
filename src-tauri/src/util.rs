@@ -88,6 +88,9 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 pub fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<()> {
+    if is_unreadable(path) && read_json_checked::<serde::de::IgnoredAny>(path).is_err() {
+        bail!("Vitra couldn't read {} just now, so it won't overwrite it. Try again in a moment.", path.display());
+    }
     let bytes = serde_json::to_vec_pretty(value)?;
     write_atomic(path, &bytes)
 }
@@ -95,6 +98,61 @@ pub fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<()> {
 pub fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
     let bytes = std::fs::read(path)?;
     Ok(serde_json::from_slice(&bytes)?)
+}
+
+static UNREADABLE: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+fn mark_unreadable(path: &Path, unreadable: bool) {
+    let mut list = UNREADABLE.lock().unwrap_or_else(|e| e.into_inner());
+    list.retain(|p| p != path);
+    if unreadable {
+        list.push(path.to_path_buf());
+    }
+}
+
+fn is_unreadable(path: &Path) -> bool {
+    UNREADABLE.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|p| p == path)
+}
+
+pub fn read_json_checked<T: serde::de::DeserializeOwned>(path: &Path) -> std::io::Result<Option<T>> {
+    let mut attempt = 0;
+    let bytes = loop {
+        match std::fs::read(path) {
+            Ok(b) => break b,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                mark_unreadable(path, false);
+                return Ok(None);
+            }
+            Err(e) if attempt >= 5 => {
+                mark_unreadable(path, true);
+                return Err(e);
+            }
+            Err(_) => {
+                attempt += 1;
+                std::thread::sleep(std::time::Duration::from_millis(150 * attempt));
+            }
+        }
+    };
+    match serde_json::from_slice(&bytes) {
+        Ok(v) => {
+            mark_unreadable(path, false);
+            Ok(Some(v))
+        }
+        Err(_) => {
+            let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            let backup = path.with_file_name(format!("{name}.broken-{}-{}", now_millis(), &uuid::Uuid::new_v4().simple().to_string()[..6]));
+            if let Err(e) = std::fs::write(&backup, &bytes) {
+                mark_unreadable(path, true);
+                return Err(e);
+            }
+            mark_unreadable(path, false);
+            Ok(None)
+        }
+    }
+}
+
+pub fn read_json_or_default<T: serde::de::DeserializeOwned + Default>(path: &Path) -> T {
+    read_json_checked(path).ok().flatten().unwrap_or_default()
 }
 
 pub fn png_data_url(bytes: &[u8]) -> String {
@@ -194,6 +252,24 @@ mod tests {
             maven_key("org.lwjgl:lwjgl:3.3.3:natives-windows"),
             "org.lwjgl:lwjgl:natives-windows"
         );
+    }
+
+    #[test]
+    fn checked_json_reads_keep_broken_files() {
+        let dir = std::env::temp_dir().join(format!("vitra-json-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("settings.json");
+        assert!(read_json_checked::<Vec<u32>>(&path).unwrap().is_none());
+        std::fs::write(&path, b"[1,2,3]").unwrap();
+        assert_eq!(read_json_checked::<Vec<u32>>(&path).unwrap(), Some(vec![1, 2, 3]));
+        std::fs::write(&path, b"{not json").unwrap();
+        assert!(read_json_checked::<Vec<u32>>(&path).unwrap().is_none());
+        let kept = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .any(|e| e.file_name().to_string_lossy().starts_with("settings.json.broken-"));
+        assert!(kept, "a broken file must be kept before defaults replace it");
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
