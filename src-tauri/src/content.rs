@@ -71,7 +71,7 @@ fn index_path(state: &AppState, id: &str) -> PathBuf {
 }
 
 pub fn load_index(state: &AppState, id: &str) -> ContentIndex {
-    util::read_json(&index_path(state, id)).unwrap_or_default()
+    util::read_json_or_default(&index_path(state, id))
 }
 
 pub fn save_index(state: &AppState, id: &str, index: &ContentIndex) -> Result<()> {
@@ -359,7 +359,7 @@ fn trash_dir(state: &AppState, id: &str) -> PathBuf {
 }
 
 fn load_trash(state: &AppState, id: &str) -> Vec<TrashItem> {
-    util::read_json(&trash_dir(state, id).join("trash.json")).unwrap_or_default()
+    util::read_json_or_default(&trash_dir(state, id).join("trash.json"))
 }
 
 fn save_trash(state: &AppState, id: &str, items: &[TrashItem]) -> Result<()> {

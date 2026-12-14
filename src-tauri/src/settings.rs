@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::State;
 
@@ -120,10 +119,10 @@ impl Default for Settings {
 }
 
 impl Settings {
-    pub fn load(path: &PathBuf) -> Self {
-        match util::read_json::<Settings>(path) {
-            Ok(s) => s.sanitized(),
-            Err(_) => Settings::default(),
+    pub fn load(path: &std::path::Path) -> Option<Self> {
+        match util::read_json_checked::<Settings>(path) {
+            Ok(s) => Some(s.map(Settings::sanitized).unwrap_or_default()),
+            Err(_) => None,
         }
     }
 

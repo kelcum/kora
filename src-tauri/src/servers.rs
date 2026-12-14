@@ -69,7 +69,7 @@ fn store_path(state: &AppState) -> std::path::PathBuf {
 }
 
 fn load_store(state: &AppState) -> ServerStore {
-    util::read_json(&store_path(state)).unwrap_or_default()
+    util::read_json_or_default(&store_path(state))
 }
 
 fn save_store(state: &AppState, store: &ServerStore) -> Result<()> {

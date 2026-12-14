@@ -99,7 +99,7 @@ fn save_secrets(state: &AppState, secrets: &HashMap<String, Secret>) -> Result<(
 }
 
 pub fn load_accounts(state: &AppState) -> Vec<Account> {
-    util::read_json(&state.root.join("accounts.json")).unwrap_or_default()
+    util::read_json_or_default(&state.root.join("accounts.json"))
 }
 
 fn save_accounts(state: &AppState, accounts: &[Account]) -> Result<()> {
@@ -177,6 +177,35 @@ fn xsts_error(xerr: u64) -> String {
     }
 }
 
+fn hosts_blocked(host: &str) -> bool {
+    let path = std::path::Path::new(&std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into()))
+        .join("System32")
+        .join("drivers")
+        .join("etc")
+        .join("hosts");
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return false;
+    };
+    text.lines().any(|line| {
+        let line = line.split('#').next().unwrap_or("");
+        let mut parts = line.split_whitespace();
+        let Some(ip) = parts.next() else {
+            return false;
+        };
+        let local = matches!(ip, "127.0.0.1" | "0.0.0.0" | "::1" | "::");
+        local && parts.any(|h| h.eq_ignore_ascii_case(host) || h.eq_ignore_ascii_case("*.xboxlive.com"))
+    })
+}
+
+fn connect_error(e: reqwest::Error, host: &str) -> Error {
+    if (e.is_connect() || e.is_request()) && cfg!(windows) && hosts_blocked(host) {
+        return Error::Msg(format!(
+            "Your Windows hosts file blocks {host}, so Xbox sign-in can't work. Remove the xboxlive.com lines from C:\\Windows\\System32\\drivers\\etc\\hosts and try again."
+        ));
+    }
+    e.into()
+}
+
 async fn xbox_chain(http: &reqwest::Client, msa_access: &str) -> Result<(String, i64, String)> {
     let xbl: XboxResp = http
         .post("https://user.auth.xboxlive.com/user/authenticate")
@@ -186,7 +215,8 @@ async fn xbox_chain(http: &reqwest::Client, msa_access: &str) -> Result<(String,
             "TokenType": "JWT"
         }))
         .send()
-        .await?
+        .await
+        .map_err(|e| connect_error(e, "user.auth.xboxlive.com"))?
         .error_for_status()
         .map_err(|e| Error::Msg(format!("Xbox Live sign-in failed: {e}")))?
         .json()
@@ -201,7 +231,8 @@ async fn xbox_chain(http: &reqwest::Client, msa_access: &str) -> Result<(String,
             "TokenType": "JWT"
         }))
         .send()
-        .await?;
+        .await
+        .map_err(|e| connect_error(e, "xsts.auth.xboxlive.com"))?;
     if resp.status().as_u16() == 401 {
         let body: serde_json::Value = resp.json().await.unwrap_or_default();
         let xerr = body.get("XErr").and_then(|v| v.as_u64()).unwrap_or(0);
