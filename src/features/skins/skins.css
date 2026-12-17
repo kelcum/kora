@@ -113,6 +113,36 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
 }
+.hat-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+  transition:
+    border-color var(--d-1) ease,
+    transform var(--d-1) var(--ease-out);
+}
+.hat-choice:hover {
+  transform: translateY(-2px);
+}
+.hat-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
+}
+.hat-thumb {
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hat-choice:hover {
+    transform: none;
+  }
+}
 .cape-none {
   font-size: 11px;
   color: var(--text-3);

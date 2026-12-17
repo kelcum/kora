@@ -1,0 +1,258 @@
+{
+ "id": "sakura",
+ "name": "Sakura",
+ "order": 4,
+ "glow": true,
+ "double": true,
+ "effect": "sakura",
+ "texture": [
+  128,
+  128
+ ],
+ "root": {
+  "name": "aura",
+  "pivot": [
+   0,
+   23.8,
+   0
+  ],
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "flex": 0.0,
+  "bob": 0.0,
+  "cubes": [],
+  "children": [
+   {
+    "name": "disc",
+    "pivot": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "flex": 0.0,
+    "bob": 0.0,
+    "cubes": [
+     {
+      "from": [
+       -14,
+       0,
+       -14
+      ],
+      "size": [
+       28,
+       0,
+       28
+      ],
+      "uv": [
+       0,
+       0
+      ],
+      "inflate": 0.0
+     }
+    ],
+    "children": []
+   },
+   {
+    "name": "ring",
+    "pivot": [
+     0,
+     -0.06,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "flex": 0.0,
+    "bob": 0.0,
+    "cubes": [
+     {
+      "from": [
+       -12,
+       0,
+       -12
+      ],
+      "size": [
+       24,
+       0,
+       24
+      ],
+      "uv": [
+       0,
+       28
+      ],
+      "inflate": 0.0
+     }
+    ],
+    "children": []
+   },
+   {
+    "name": "inner",
+    "pivot": [
+     0,
+     -0.12,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "flex": 0.0,
+    "bob": 0.0,
+    "cubes": [
+     {
+      "from": [
+       -7,
+       0,
+       -7
+      ],
+      "size": [
+       14,
+       0,
+       14
+      ],
+      "uv": [
+       0,
+       52
+      ],
+      "inflate": 0.0
+     }
+    ],
+    "children": []
+   },
+   {
+    "name": "orbit",
+    "pivot": [
+     0,
+     -15,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "flex": 0.0,
+    "bob": 0.0,
+    "cubes": [],
+    "children": [
+     {
+      "name": "charm0",
+      "pivot": [
+       11.0,
+       0,
+       0.0
+      ],
+      "rotation": [
+       45,
+       45,
+       0
+      ],
+      "flex": 0.0,
+      "bob": 0.0,
+      "cubes": [
+       {
+        "from": [
+         -0.625,
+         -0.625,
+         -0.625
+        ],
+        "size": [
+         1.25,
+         1.25,
+         1.25
+        ],
+        "uv": [
+         56,
+         52
+        ],
+        "inflate": 0.0
+       }
+      ],
+      "children": []
+     },
+     {
+      "name": "charm1",
+      "pivot": [
+       -5.5,
+       0,
+       9.53
+      ],
+      "rotation": [
+       45,
+       45,
+       0
+      ],
+      "flex": 0.0,
+      "bob": 0.0,
+      "cubes": [
+       {
+        "from": [
+         -0.625,
+         -0.625,
+         -0.625
+        ],
+        "size": [
+         1.25,
+         1.25,
+         1.25
+        ],
+        "uv": [
+         61,
+         52
+        ],
+        "inflate": 0.0
+       }
+      ],
+      "children": []
+     },
+     {
+      "name": "charm2",
+      "pivot": [
+       -5.5,
+       0,
+       -9.53
+      ],
+      "rotation": [
+       45,
+       45,
+       0
+      ],
+      "flex": 0.0,
+      "bob": 0.0,
+      "cubes": [
+       {
+        "from": [
+         -0.625,
+         -0.625,
+         -0.625
+        ],
+        "size": [
+         1.25,
+         1.25,
+         1.25
+        ],
+        "uv": [
+         66,
+         52
+        ],
+        "inflate": 0.0
+       }
+      ],
+      "children": []
+     }
+    ]
+   }
+  ]
+ }
+}

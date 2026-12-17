@@ -17,6 +17,8 @@ import type { AnimatedCape } from "./vitraCape";
 import { NameChangeDialog } from "./NameChange";
 import { PopularSkins } from "./PopularSkins";
 import { VitraCapePanel } from "./VitraCapePanel";
+import { VitraLookPanel } from "./VitraLookPanel";
+import type { HatDef } from "./hats";
 import "./skins.css";
 
 const APPLIED_KEY = "vitra.appliedSkin";
@@ -59,6 +61,9 @@ export default function Skins() {
   const [ofCape, setOfCape] = useState<string | null | undefined>(undefined);
   const [ofPreview, setOfPreview] = useState(false);
   const [vitraPreview, setVitraPreview] = useState<AnimatedCape | null | undefined>(undefined);
+  const [hat, setHat] = useState<HatDef | null>(null);
+  const [wings, setWings] = useState<HatDef | null>(null);
+  const [aura, setAura] = useState<HatDef | null>(null);
   const [view, setView] = useState<ViewAngle>("showcase");
   const [viewNonce, setViewNonce] = useState(0);
   const [animation, setAnimation] = useState<AnimationKind>("idle");
@@ -204,6 +209,9 @@ export default function Skins() {
             viewNonce={viewNonce}
             zoom={zoom}
             nameTag={profile?.name ?? account?.name ?? null}
+            hat={hat}
+            wings={wings}
+            aura={aura}
           />
           <div className="skin-controls glass">
             <Segmented
@@ -332,6 +340,12 @@ export default function Skins() {
               </div>
             )}
           </div>
+
+          <VitraLookPanel kind="hat" onShow={setHat} />
+
+          <VitraLookPanel kind="wings" onShow={setWings} />
+
+          <VitraLookPanel kind="aura" onShow={setAura} />
 
           <VitraCapePanel previewing={vitraPreview !== undefined} onPreview={(c) => (setVitraPreview(c), setOfPreview(false), c && showCape())} />
 

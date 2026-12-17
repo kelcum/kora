@@ -47,7 +47,7 @@ export function TopBar() {
       <div className="topbar-side" data-tauri-drag-region>
         <div className="topbar-brand" data-tauri-drag-region>
           <Logo size={20} />
-          <span>Vitra</span>
+          <span>KØRA</span>
         </div>
       </div>
       <MainNav />

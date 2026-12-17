@@ -120,7 +120,7 @@ export function NameChangeDialog({
       onClose={onClose}
       icon={<AtSign />}
       title={confirm ? "Change your name?" : "Change your name"}
-      description={confirm ? undefined : "Vitra checks names with Mojang and suggests close ones that are still free."}
+      description={confirm ? undefined : "KØRA checks names with Mojang and suggests close ones that are still free."}
       footer={
         confirm ? (
           <>
