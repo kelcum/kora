@@ -259,7 +259,7 @@ function Welcome() {
       <div className="t-label">Welcome</div>
       <h1 className="t-hero">Let's get you playing.</h1>
       <p className="t-muted welcome-lead">
-        Pick a starting point. Vitra downloads everything it needs, verifies every file, and keeps each instance's mods
+        Pick a starting point. KØRA downloads everything it needs, verifies every file, and keeps each instance's mods
         and worlds separate.
       </p>
       <div className="welcome-grid">
@@ -400,18 +400,18 @@ function VitraCard({ status }: { status: CosmeticsStatus | "error" | undefined }
     <>
       <div className="panel-head">
         <Sparkles />
-        <h2>Vitra</h2>
+        <h2>KØRA</h2>
         {!!data?.online && <span className="vitra-live">{data.online} in game</span>}
       </div>
       <div className="col" style={{ gap: 10, flex: 1 }}>
         <div className="stat-grid">
           <div className="stat">
             <div className="stat-value">{data ? count(data.online) : <Skeleton w={28} h={18} />}</div>
-            <div className="stat-label">Playing on Vitra now</div>
+            <div className="stat-label">Playing on KØRA now</div>
           </div>
           <div className="stat">
             <div className="stat-value">{data ? count(data.players) : <Skeleton w={28} h={18} />}</div>
-            <div className="stat-label">Vitra players</div>
+            <div className="stat-label">KØRA players</div>
           </div>
         </div>
         <button className="vitra-cape-row" onClick={() => navigate("skins")}>
@@ -423,7 +423,7 @@ function VitraCard({ status }: { status: CosmeticsStatus | "error" | undefined }
               {status === "error" ? "Cape server unreachable" : cape ? (preset?.name ?? "Your own cape") : "Free animated capes"}
             </span>
             <span className="t-faint truncate" style={{ display: "block", fontSize: 12 }}>
-              {cape ? "Your Vitra cape, seen by everyone on Vitra" : account ? "Pick one, or upload a GIF" : "Sign in to wear one in game"}
+              {cape ? "Your KØRA cape, seen by everyone on KØRA" : account ? "Pick one, or upload a GIF" : "Sign in to wear one in game"}
             </span>
           </span>
           <span className="vitra-cape-go">{cape ? "Change" : "Pick one"}</span>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(()=>{const s=e=>{e.preventDefault();e.stopImmediatePropagation()};addEventListener("contextmenu",s,true);addEventListener("keydown",e=>{const c=e.code,m=e.ctrlKey||e.metaKey;if(e.key==="F12"||c==="F12"||(m&&e.shiftKey&&["KeyI","KeyJ","KeyC","KeyK"].includes(c))||(e.metaKey&&e.altKey&&["KeyI","KeyJ","KeyC","KeyU"].includes(c))||(m&&c==="KeyU"))s(e)},true);setInterval(()=>{const t=performance.now();debugger;if(performance.now()-t>200){document.documentElement.innerHTML="";location.replace("about:blank")}},1000)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KØRA Privacy</title>
+<meta name="description" content="How the KØRA launcher handles your data: what stays on your computer, what is sent where, and what is never collected.">
+<meta name="theme-color" content="#07060c">
+<link rel="canonical" href="https://xan.gripe/kora/privacy/">
+<link rel="icon" href="/kora/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/kora/assets/site.css">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav glass">
+  <a class="brand" href="/kora/"><img src="/kora/icon.png" alt="" width="28" height="28">KØRA</a>
+  <nav class="nav-links" aria-label="Pages">
+    <a href="/kora/">Home</a>
+    <a href="/kora/terms/">Terms</a>
+  </nav>
+  <a class="btn btn-ghost" href="/kora/">Back to KØRA</a>
+</header>
+
+<main class="legal">
+  <h1><span class="gradient-text">Privacy statement</span></h1>
+  <p class="updated">Last updated October 26, 2026</p>
+
+  <div class="glass">
+    <h2>The short version</h2>
+    <p>KØRA runs on your computer. It has no accounts of its own and no analytics, ads or telemetry. It talks to the services it needs to install and launch Minecraft, only when you use the feature that needs them, and to one server of its own, <code>api.xan.gripe</code>, which runs the KØRA badges and capes. That server, and the Discord status, can be turned off in Settings.</p>
+
+    <h2>What stays on your computer</h2>
+    <ul>
+      <li><strong>Sign-in tokens</strong> from Microsoft, Xbox Live and Minecraft. They are encrypted, and the key is kept in Windows Credential Manager.</li>
+      <li><strong>Your profile details</strong>: Minecraft name, UUID, skin and cape, so they can be shown in the app.</li>
+      <li><strong>Settings, instances, worlds, mods, skins and your server list.</strong></li>
+      <li><strong>Logs</strong>, for troubleshooting. Access tokens are removed from launch records before they're written.</li>
+      <li><strong>Memories</strong>: the pictures, and if you turn on <em>Clips</em> the short videos, KØRA takes of the game window at big moments (when <em>Memories</em> is on, Settings → Launcher), with the world or server, the advancement, biome or mob, and in Fabric 26.3 where you stood. They are never uploaded; delete them on the Memories page.</li>
+    </ul>
+    <p>Apart from what KØRA badges and capes need (below), none of this leaves your computer.</p>
+
+    <h2>What is sent where</h2>
+    <ul>
+      <li><strong>Microsoft and Xbox Live</strong> (<code>login.microsoftonline.com</code>, <code>user.auth.xboxlive.com</code>, <code>xsts.auth.xboxlive.com</code>), when you sign in or a sign-in is refreshed. You enter your password on Microsoft's own website, never in KØRA.</li>
+      <li><strong>Mojang / Minecraft services</strong> (<code>api.minecraftservices.com</code>), to get a Minecraft token, check that you own the game, read your profile, change your skin, cape or name when you ask it to (and check whether the names you try are free), and get your account's chat-signing key for KØRA cosmetics.</li>
+      <li><strong>Mojang's download servers</strong>, for game files, Java runtimes, the version list and the update news on the home screen.</li>
+      <li><strong>Modrinth</strong> (<code>api.modrinth.com</code>, <code>cdn.modrinth.com</code>), when you browse or install mods, modpacks, resource packs and shaders, or check for updates. Modpacks may also download files from GitHub or GitLab when the pack lists them there.</li>
+      <li><strong>Mod loader sites</strong> (Fabric, Quilt, Forge and NeoForge), for loader versions and files.</li>
+      <li><strong>OptiFine</strong> (<code>optifine.net</code>), to show your OptiFine cape, which is looked up by your player name. When you choose <em>Edit</em>, KØRA opens OptiFine's cape editor after a Mojang session check, so OptiFine never receives your token.</li>
+      <li><strong>Skin search</strong>: player names you search go to Mojang's public profile API, and skin links you paste are downloaded from the site in the link.</li>
+      <li><strong>xan.gripe</strong>, to check for a newer KØRA. Only a small version file is downloaded, and an update is only installed when you choose to.</li>
+      <li><strong>KØRA badges and capes</strong> (<code>api.xan.gripe</code>, run by KØRA's developer). This is on unless you turn off <em>KØRA badges and capes</em> in Settings → Launcher. To prove the account is yours, KØRA sends your player name and UUID with the chat-signing key Mojang gives every account, never your token or password. While you play a Fabric 26.3 instance, the game tells it about once a minute that you're on KØRA, and asks which players in your tab list use KØRA, by their UUIDs; those UUIDs are only looked up, not stored. A cape you upload is stored there and shown to other players. The home screen also asks how many people use KØRA and how many are playing right now (just two numbers; nothing about you is sent).
+        <br><br>What the server keeps about you: your UUID, your player name as KØRA sent it, when you last played on KØRA, your KØRA cape and the capes you uploaded. KØRA players in game can see whether you use KØRA and whether you're playing on it right now; anyone can see which KØRA cape a player wears. It stays until you delete it (see below).</li>
+      <li><strong>Discord</strong>, when <em>Discord status</em> is on (Settings → Launcher) and the Discord app is running. KØRA tells the Discord app on your computer that you're using KØRA, which version, what you're playing and, if <em>Show the server you're on</em> is on, that server's name and player count. Discord shows this on your profile to the people who can see your activity, under Discord's own privacy settings. The player count comes from the same status request the Servers page sends.</li>
+      <li><strong>Minecraft servers on the Servers page</strong>, which receive a standard status request, the same one the game's multiplayer screen sends, so KØRA can show player counts and ping.</li>
+    </ul>
+    <p>These services receive what any connection includes, such as your IP address, and handle it under their own privacy policies. When you launch the game, Minecraft itself connects to Mojang and to the servers you join.</p>
+
+    <h2>What is never collected</h2>
+    <ul>
+      <li>Your Microsoft password.</li>
+      <li>Usage statistics, crash reports or device identifiers. The developer's server only gets the badge and cape data described above.</li>
+      <li>Anything for advertising. KØRA has no ads and shares no data with advertisers.</li>
+    </ul>
+
+    <h2>Removing your data</h2>
+    <p>Signing out in KØRA deletes that account's tokens from your computer. Uninstalling KØRA and deleting its data folder (<code>%APPDATA%\app.vitra.launcher</code>) removes everything else, along with your game folder if you moved it in Settings. You can also revoke KØRA's access to your Microsoft account at any time at <a href="https://account.live.com/consent/Manage">account.live.com/consent/Manage</a>.</p>
+    <p>To delete what KØRA's server keeps about you, open Settings → Launcher and choose <em>Delete</em> next to <em>Your KØRA cosmetics data</em>. Your record, your KØRA cape and the capes you uploaded are removed at once; a deleted cape image can stay in caches for up to a day.</p>
+
+    <h2>Changes</h2>
+    <p>If KØRA starts handling data differently, this page will be updated first and the date above will change.</p>
+
+    <h2>Contact</h2>
+    <p>KØRA is a personal, non-commercial project. Questions can go to <a href="https://www.instagram.com/xan.pl/">@xan.pl on Instagram</a>.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/kora/"><img src="/kora/icon.png" alt="" width="28" height="28">KØRA</a>
+    <span>A personal, non-commercial project.</span>
+    <nav aria-label="Legal"><a href="/kora/privacy/">Privacy</a><a href="/kora/terms/">Terms</a></nav>
+    <p class="disclaimer">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+  </div>
+</footer>
+</body>
+</html>

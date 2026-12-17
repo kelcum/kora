@@ -166,7 +166,7 @@ pub async fn import_modpack_file(state: State<'_, Arc<AppState>>, path: String) 
             zip.by_name("manifest.json").is_ok() && zip.by_name("modrinth.index.json").is_err()
         };
         if is_curseforge {
-            bail!("This is a CurseForge modpack. CurseForge packs need the CurseForge API, which Vitra doesn't support yet — look for the same pack on Modrinth.");
+            bail!("This is a CurseForge modpack. CurseForge packs need the CurseForge API, which KØRA doesn't support yet — look for the same pack on Modrinth.");
         }
     }
     let name = PathBuf::from(&path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();

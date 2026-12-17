@@ -2,6 +2,9 @@ CREATE TABLE IF NOT EXISTS users (
   uuid      TEXT PRIMARY KEY,
   name      TEXT NOT NULL,
   cape      TEXT,
+  hat       TEXT,
+  wings     TEXT,
+  aura      TEXT,
   created   INTEGER NOT NULL,
   last_seen INTEGER NOT NULL DEFAULT 0
 );

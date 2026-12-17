@@ -1,17 +1,18 @@
 <p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="112" height="112" alt="Vitra icon">
+  <img src="docs/banner.jpg" width="920" alt="KØRA, with a gas-giant Saturn as the Ø. Minecraft, launched beautifully.">
 </p>
 
-<h1 align="center">Vitra</h1>
+<h1 align="center">KØRA</h1>
 
 <p align="center">
-  <b>A fast, liquid-glass launcher for Minecraft: Java Edition.</b><br>
-  Every mod loader, Modrinth built in, live server status, performance presets, 3D skins and free animated capes.
+  <b>Minecraft, launched beautifully.</b><br>
+  A fast, liquid-glass launcher for Minecraft: Java Edition. Every mod loader, Modrinth built in, live server status,
+  performance presets, 3D skins, and free hats, wings, auras and animated capes that everyone on KØRA sees in game.
 </p>
 
 <p align="center">
-  <a href="https://xan.gripe/vitra/"><img alt="Website" src="https://img.shields.io/badge/website-xan.gripe%2Fvitra-ff7eb6?style=flat-square"></a>
-  <img alt="Version 0.1.10" src="https://img.shields.io/badge/version-0.1.10-8c5cff?style=flat-square">
+  <a href="https://xan.gripe/kora/"><img alt="Website" src="https://img.shields.io/badge/website-xan.gripe%2Fkora-f3c79d?style=flat-square"></a>
+  <img alt="Version 0.1.11" src="https://img.shields.io/badge/version-0.1.11-6b4fa0?style=flat-square">
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%26%2011-2f7fd8?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-backend-dea584?style=flat-square">
@@ -19,21 +20,44 @@
 </p>
 
 <p align="center">
-  <img src="site/vitra/shots/home.webp" width="920" alt="Vitra's home screen: the selected instance with a large Play button next to your player in 3D wearing an animated cape, recent worlds, Vitra player counts and quick links.">
+  <img src="docs/kora.webp" width="800" alt="KØRA in motion: hats, wings and auras on a player in 3D, then the launcher's Memories, Servers and Home screens.">
+</p>
+
+> KØRA was called Vitra until 0.1.11. Existing installs update by themselves and keep every instance, account and setting.
+
+## Hats, wings and auras
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/hats.webp" alt="A player in 3D wearing a jeweled crown"></td>
+    <td width="33%"><img src="docs/wings.webp" alt="A player in 3D with red dragon wings and drifting embers"></td>
+    <td width="33%"><img src="docs/auras.webp" alt="A player in 3D standing in a glowing rune circle with floating sparks"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Hats</b>: crown, top hat, wizard, beanie, party hat, halo. They sway as you move</td>
+    <td align="center"><b>Wings</b>: angel, dragon, butterfly, fairy. They flap, spread when you jump and fold when you sneak</td>
+    <td align="center"><b>Auras</b>: celestial, inferno, frost, void, sakura, spirit. Rings, charms and particles</td>
+  </tr>
+</table>
+
+Pick them on the Skins page. Everyone playing on KØRA sees them in Fabric 26.3, along with your cape and the KØRA badge.
+
+<p align="center">
+  <img src="site/kora/shots/home.webp" width="920" alt="KØRA's home screen: the selected instance with a large Play button next to your player in 3D wearing an animated cape, recent worlds, KØRA player counts and quick links.">
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="site/vitra/shots/discover-1x.webp" alt="Discover: Modrinth mods, modpacks, resource packs and shaders"></td>
-    <td width="50%"><img src="site/vitra/shots/skins-1x.webp" alt="Skins: popular skins, free animated capes and the 3D viewer"></td>
+    <td width="50%"><img src="site/kora/shots/discover-1x.webp" alt="Discover: Modrinth mods, modpacks, resource packs and shaders"></td>
+    <td width="50%"><img src="site/kora/shots/skins-1x.webp" alt="Skins: popular skins, free animated capes and the 3D viewer"></td>
   </tr>
   <tr>
     <td align="center"><b>Discover</b>: Modrinth mods, modpacks, packs and shaders, filtered to your instance</td>
-    <td align="center"><b>Skins</b>: popular skins in 3D, free animated capes, name changes</td>
+    <td align="center"><b>Skins</b>: popular skins in 3D, hats, wings, auras, free animated capes, name changes</td>
   </tr>
   <tr>
-    <td width="50%"><img src="site/vitra/shots/servers-1x.webp" alt="Servers: live player counts, MOTDs and one-click join"></td>
-    <td width="50%"><img src="site/vitra/shots/performance-1x.webp" alt="Performance: hardware, presets and optimization mods"></td>
+    <td width="50%"><img src="site/kora/shots/servers-1x.webp" alt="Servers: live player counts, MOTDs and one-click join"></td>
+    <td width="50%"><img src="site/kora/shots/performance-1x.webp" alt="Performance: hardware, presets and optimization mods"></td>
   </tr>
   <tr>
     <td align="center"><b>Servers</b>: live status, colored MOTDs, one-click join</td>
@@ -49,9 +73,10 @@
 - **Modrinth built in.** Search, one-click installs with dependencies resolved, update checks, a restorable trash.
 - **Honest and safe.** Every file is checked against published hashes; progress bars measure real bytes.
 - **Light on your PC.** A 5 MB installer, and the launcher stops animating while the game runs.
-- **Skins, capes and names.** 3D viewer, popular skins, free animated Vitra capes (GIFs too), and name changes with
+- **Skins, capes and names.** 3D viewer, popular skins, free animated KØRA capes (GIFs too), and name changes with
   close free names suggested when yours is taken.
-- **Vitra badge.** Players using Vitra see a badge next to each other's names, and each other's capes, in game.
+- **Hats, wings and auras.** Six hats, four pairs of wings and six auras, all animated, seen by everyone on KØRA.
+- **KØRA badge.** Players using KØRA see a Saturn badge next to each other's names, and each other's capes and looks, in game.
 - **Memories.** A picture, and optionally a short clip, of your big moments, like the first diamonds or beating the Ender Dragon, kept automatically
   as a timeline. Works in every version and modpack, in any game language, with nothing running inside the game.
 
@@ -68,12 +93,12 @@ What works today (verified end to end on Windows 11 by installing and launching 
 | Modrinth | ✅ Search, filters, categories, project pages (safe Markdown), version lists, one-click install, required-dependency resolution, incompatibility warnings, update checks, enable/disable, remove → restorable trash |
 | Modpacks | ✅ `.mrpack` install from Modrinth, import from file, export (Modrinth files referenced, others bundled). Import/export not yet tested with a large pack |
 | Resource packs / shaders | ✅ Pack icons & descriptions, enable + drag-to-reorder (writes `options.txt`), version-compatibility check, Iris shader selection |
-| Accounts | ✅ Microsoft device-code sign-in → Xbox Live → XSTS → Minecraft; tokens encrypted with a key held in the OS credential store. Uses Vitra's built-in Azure app, approved by Mojang. Verified with a real account: sign-in, signed-in launch, Quick Play into Hypixel |
+| Accounts | ✅ Microsoft device-code sign-in → Xbox Live → XSTS → Minecraft; tokens encrypted with a key held in the OS credential store. Uses KØRA's built-in Azure app, approved by Mojang. Verified with a real account: sign-in, signed-in launch, Quick Play into Hypixel |
 | Skins & capes | ✅ 3D viewer (rotate, zoom, views, slim/classic, animations, elytra preview), skin library, **Popular** skins (well-known players, live from Mojang), **Find** any player's skin by name or link, upload to account, Mojang cape selection, OptiFine cape preview + signed-in editor link + in-game check (Capes mod) |
 | Name changes | ✅ Checks names with Mojang, suggests the closest free ones when a name is taken, explains the 30-day limit and changes it in one click. Screens tested with stand-in data; the live Mojang calls need a signed-in account |
-| Vitra cosmetics | ✅ Free capes (five animated presets, or any picture/GIF turned into a cape with matching elytra) and a Vitra badge (animated for the owner) shown in game to other Vitra players. Fabric 26.3; the mod ships inside Vitra and is added at launch, so mods folders stay untouched. Players can delete their data from Settings |
-| Discord status | ✅ Built-in Rich Presence (no plugin): Vitra version, in the launcher / main menu / singleplayer / on a server with its name and live player count, and a "Get Vitra" button. Follows the game through its log; clears when turned off or when Vitra closes |
-| Memories | ✅ Reads advancement announcements from the game log (formats and titles from the game's own translations, so any language), keeps hand-picked milestones, every challenge and optionally every advancement, and takes a picture of the game window (Windows Graphics Capture, client area only) as the toast appears. Timeline page with filters, search, favorites, viewer, delete. Verified on 26.3 (English and German) with injected log lines; a minimized game gets a memory without a picture. In Fabric 26.3 the Vitra mod (added for Memories even with badges and capes off, then offline) reports every finished advancement with its id (also where servers hide announcements), first-ever biome visits from the game's own Adventuring Time / Hot Tourist Destinations progress, rare mobs in sight (first sighting per world kept by Vitra), and the exact spot for each. Verified in a real 26.3 demo world: biome firsts with coordinates and pictures. Optional clips (off by default): while the game runs, the game window is recorded with Windows Graphics Capture, cropped and scaled to NV12 on the GPU (D3D11 video processor) and encoded to H.264 by Media Foundation (hardware encoder when present) in 2-second MP4 pieces; a moment joins the pieces around it into one MP4 without re-encoding. 10/20/30 s, 720p/1080p, a space limit that removes the oldest clips first and never favorites; video only. Verified: a 21.8 s clip from a real 26.3 game plays to the end in the viewer, the recorder used about 7% of one core in a debug build |
+| KØRA cosmetics | ✅ Free capes (five animated presets, or any picture/GIF turned into a cape with matching elytra), animated hats (6), wings (4) and auras (6) with particles, previewed in 3D on the Skins page, and a Saturn KØRA badge (a spinning 3D Saturn for the owner) shown in game to other KØRA players. Fabric 26.3; the mod ships inside KØRA and is added at launch, so mods folders stay untouched. Players can delete their data from Settings |
+| Discord status | ✅ Built-in Rich Presence (no plugin): KØRA version, in the launcher / main menu / singleplayer / on a server with its name and live player count, a small badge for where you are, and a "Get KØRA" button. Follows the game through its log; clears when turned off or when KØRA closes |
+| Memories | ✅ Reads advancement announcements from the game log (formats and titles from the game's own translations, so any language), keeps hand-picked milestones, every challenge and optionally every advancement, and takes a picture of the game window (Windows Graphics Capture, client area only) as the toast appears. Timeline page with filters, search, favorites, viewer, delete. Verified on 26.3 (English and German) with injected log lines; a minimized game gets a memory without a picture. In Fabric 26.3 the KØRA mod (added for Memories even with badges and capes off, then offline) reports every finished advancement with its id (also where servers hide announcements), first-ever biome visits from the game's own Adventuring Time / Hot Tourist Destinations progress, rare mobs in sight (first sighting per world kept by KØRA), and the exact spot for each. Verified in a real 26.3 demo world: biome firsts with coordinates and pictures. Optional clips (off by default): while the game runs, the game window is recorded with Windows Graphics Capture, cropped and scaled to NV12 on the GPU (D3D11 video processor) and encoded to H.264 by Media Foundation (hardware encoder when present) in 2-second MP4 pieces; a moment joins the pieces around it into one MP4 without re-encoding. 10/20/30 s, 720p/1080p, a space limit that removes the oldest clips first and never favorites; video only. Verified: a 21.8 s clip from a real 26.3 game plays to the end in the viewer, the recorder used about 7% of one core in a debug build |
 | Performance | ✅ Hardware detection, 3 presets (writes real `options.txt` values + installs optimization mods + GC preset), optimization-mod picker, render/simulation distance, FPS cap, VSync, memory recommendations |
 | Instances | ✅ Create, duplicate, back up (zip), delete, rename, icons, cover pictures from your screenshots, per-instance Java/memory/JVM args/window size/game folder, repair (full re-verify) |
 | Import | ✅ Prism Launcher / PolyMC / MultiMC, CurseForge, Modrinth App, ATLauncher, GDLauncher and the official launcher, plus any plain `.minecraft` folder (auto-detected or pick a folder): version, loader, memory, play time, then a verified copy of mods, config, packs, shaders and worlds. The source is never modified |
@@ -86,7 +111,7 @@ Measured on the release build (Windows 11, i7-14700F, RTX 5060 Ti):
 
 | Metric | Result |
 | --- | --- |
-| Installer | 5.2 MB (NSIS, includes the Vitra Cosmetics mod) |
+| Installer | 5.2 MB (NSIS, includes the KØRA Cosmetics mod) |
 | Rust backend memory | ~10 MB private |
 | Whole app incl. WebView2 | ~280–310 MB private, most of it the GPU compositor for the glass blur |
 | CPU, window focused with animated background | ~9 % of one core (background drift throttled to ~10 updates/s) |
@@ -97,8 +122,8 @@ Not done yet:
 
 - **CurseForge** (needs a CurseForge API key and per-mod distribution permissions). CurseForge `.zip` packs are detected and explained, not installed.
 - **macOS/Linux** builds. The cross-platform code paths exist, but a few features (GPU detection, launcher import, system Java search) are Windows-only and nothing has been tested on a Mac.
-- In-game FPS overlay (use <kbd>F3</kbd>; Vitra doesn't show invented numbers) and automated FPS benchmarking.
-- Vitra cosmetics for Minecraft versions other than 26.3 (each needs its own build of the mod).
+- In-game FPS overlay (use <kbd>F3</kbd>; KØRA doesn't show invented numbers) and automated FPS benchmarking.
+- KØRA cosmetics for Minecraft versions other than 26.3 (each needs its own build of the mod).
 
 ## Repository layout
 
@@ -119,13 +144,13 @@ src-tauri/src/           Rust backend
   modrinth.rs content.rs Modrinth API, install plans, content index, updates, trash
   modpack.rs packs.rs    .mrpack import/export; resource packs, shaders, options.txt
   skins.rs               skins, capes and name changes (Mojang profile API)
-  cosmetics.rs           Vitra badges and capes: ownership proof, game token, launch arguments, data deletion
+  cosmetics.rs           KØRA badges and capes: ownership proof, game token, launch arguments, data deletion
   presence.rs discord.rs Discord Rich Presence: what to show, and a small client for Discord's local IPC
   memories.rs capture.rs Memories: advancements from the game log, pictures of the game window, storage
   system.rs              system info, news, panorama, logs, storage
 mods/vitra-cosmetics/    the Fabric mod that draws badges and capes in game (plain javac, no Gradle)
-services/vitra-api/      api.xan.gripe: Cloudflare Worker + D1 for cosmetics (who uses Vitra, capes)
-site/                    the xan.gripe pages: /vitra/ (download, privacy, terms) and /k3/
+services/vitra-api/      api.xan.gripe: Cloudflare Worker + D1 for cosmetics (who uses KØRA, capes)
+site/                    the xan.gripe pages: /kora/ (download, privacy, terms), /vitra/ (redirects and the update feed) and /k3/
 scripts/                 release manifest, cosmetics mod build, cape art, site preview
 ```
 
@@ -147,7 +172,7 @@ cd src-tauri && cargo test     # Rust unit tests (rules, args, log parsing, path
 ```
 
 The cosmetics mod is prebuilt at `src-tauri/resources/mods/`. To rebuild it you need a JDK 25 and Minecraft 26.3
-with Fabric installed once through Vitra: `python scripts/build-cosmetics-mod.py`. The script finds Vitra's game data
+with Fabric installed once through KØRA: `python scripts/build-cosmetics-mod.py`. The script finds KØRA's game data
 folder by itself; if you moved it in Settings, point `VITRA_DATA` at it.
 
 Windows note: if the project lives in a very deep folder, the MSVC linker can hit the 260-character path limit.
@@ -157,12 +182,12 @@ Set `CARGO_TARGET_DIR` to a short path (e.g. `C:\vt`) if you see `LNK1104`.
 
 1. Bump the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
 2. Build with the updater signing key set (`TAURI_SIGNING_PRIVATE_KEY`); the key itself never goes in the repo.
-3. `node scripts/update-manifest.mjs <notes.txt> <site>/vitra/updates/latest.json` writes the update manifest.
+3. `node scripts/update-manifest.mjs <notes.txt> <site>/kora/updates/latest.json` writes the update manifest; copy it to `<site>/vitra/updates/latest.json` too, which is where installs from before 0.1.11 look.
 4. Publish the installer, `latest.json` and the updated `site/` pages to xan.gripe. Installed copies update themselves.
 
 ## Microsoft sign-in setup
 
-Minecraft's authentication API only accepts Azure applications that Mojang has approved. Vitra ships with its
+Minecraft's authentication API only accepts Azure applications that Mojang has approved. KØRA ships with its
 own app built in (`builtin_client_id` in `src-tauri/src/auth.rs`, masked so it isn't a plain string in the
 binary; a client ID isn't a secret), so players just click **Sign in**.
 
@@ -183,7 +208,7 @@ Without an account you can still create instances, install mods and launch the o
   hosts are restricted to the `.mrpack` allow-list; remote HTML/Markdown is never injected (rendered as React
   elements, images limited to Modrinth's CDN by CSP); only `https` links open externally; the app never runs
   downloaded executables other than the Mojang Java runtime and Forge's own installer processors. The Minecraft
-  access token only ever goes to Microsoft and Mojang; Vitra's own service gets a signature, never the token.
+  access token only ever goes to Microsoft and Mojang; KØRA's own service gets a signature, never the token.
 - **Performance.** Only top-level surfaces use `backdrop-filter`; ambient animation and the 3D player pause while
   the game runs or the window is hidden; heavy code (the three.js skin viewer) loads on demand.
 - **Never all the RAM.** Memory defaults to a recommendation (≤ half of physical memory) and is validated.

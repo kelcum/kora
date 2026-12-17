@@ -78,7 +78,7 @@ export default function Performance() {
             </div>
             <div className="perf-notes">
               <p>
-                Vitra doesn't display made-up FPS numbers. Press <kbd>F3</kbd> in-game to see your actual frame rate and frame
+                KØRA doesn't display made-up FPS numbers. Press <kbd>F3</kbd> in-game to see your actual frame rate and frame
                 times, and compare before/after in the same spot of the same world.
               </p>
               <p>

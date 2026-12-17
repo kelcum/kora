@@ -257,7 +257,7 @@ export default function Servers() {
         danger
         icon={<Trash2 />}
         title={`Remove ${removing?.name}?`}
-        description="It's only removed from Vitra. Your worlds and the server itself aren't affected."
+        description="It's only removed from KØRA. Your worlds and the server itself aren't affected."
         confirmLabel="Remove"
         onClose={() => setRemoving(null)}
         onConfirm={async () => {

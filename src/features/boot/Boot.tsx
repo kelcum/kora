@@ -102,7 +102,7 @@ export function Boot({ onReady }: { onReady: () => void }) {
           <Logo size={76} reveal />
         </div>
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
-          <div className="boot-title">Vitra</div>
+          <div className="boot-title">KØRA</div>
           <div className="boot-sub">Minecraft launcher</div>
         </motion.div>
 

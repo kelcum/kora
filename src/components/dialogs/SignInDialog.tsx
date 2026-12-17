@@ -64,7 +64,7 @@ export function SignInDialog() {
       onClose={close}
       icon={<ShieldCheck />}
       title="Sign in with Microsoft"
-      description="You sign in on Microsoft's own website. Vitra never sees or stores your password."
+      description="You sign in on Microsoft's own website. KØRA never sees or stores your password."
     >
       {error ? (
         <div className="col" style={{ gap: 14 }}>

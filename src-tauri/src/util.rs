@@ -89,7 +89,7 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
 
 pub fn write_json<T: serde::Serialize>(path: &Path, value: &T) -> Result<()> {
     if is_unreadable(path) && read_json_checked::<serde::de::IgnoredAny>(path).is_err() {
-        bail!("Vitra couldn't read {} just now, so it won't overwrite it. Try again in a moment.", path.display());
+        bail!("KØRA couldn't read {} just now, so it won't overwrite it. Try again in a moment.", path.display());
     }
     let bytes = serde_json::to_vec_pretty(value)?;
     write_atomic(path, &bytes)

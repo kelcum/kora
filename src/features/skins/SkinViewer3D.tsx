@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
 import * as skinview3d from "skinview3d";
+import { Box3, Group } from "three";
+import { applyHatPose, buildHat, HatMotion, type BuiltHat, type HatDef } from "./hats";
 import type { AnimatedCape } from "./vitraCape";
+import { applyWingPose, WingEffects, WingMotion, type WingDef } from "./wings";
+import { applyAuraPose, AuraEffects, type AuraDef } from "./auras";
 
 export type ViewAngle = "front" | "back" | "left" | "right" | "showcase";
 export type AnimationKind = "idle" | "walk" | "run" | "wave" | "crouch" | "none";
@@ -37,6 +41,9 @@ export function SkinViewer3D({
   nameTag,
   rotateSpeed = 1.4,
   interactive = true,
+  hat = null,
+  wings = null,
+  aura = null,
 }: {
   skin: string;
   model: "classic" | "slim";
@@ -50,10 +57,27 @@ export function SkinViewer3D({
   nameTag?: string | null;
   rotateSpeed?: number;
   interactive?: boolean;
+  hat?: HatDef | null;
+  wings?: WingDef | null;
+  aura?: AuraDef | null;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewerRef = useRef<skinview3d.SkinViewer | null>(null);
+  const animationRef = useRef(animation);
+  animationRef.current = animation;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const fitRef = useRef(1);
+  const frameRef = useRef({ hatShift: 0, hatFit: 1, auraShift: 0, auraFit: 1 });
+  const reframe = () => {
+    const v = viewerRef.current;
+    if (!v) return;
+    const f = frameRef.current;
+    v.playerWrapper.position.y = f.hatShift + f.auraShift;
+    fitRef.current = Math.min(f.hatFit, f.auraFit);
+    v.zoom = zoomRef.current * fitRef.current;
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -100,7 +124,7 @@ export function SkinViewer3D({
     const v = viewerRef.current;
     if (!v) return;
     const backEquipment = elytra ? "elytra" : "cape";
-    if (!cape) return void v.resetCape();
+    if (!cape || (wings && !elytra)) return void v.resetCape();
     if (typeof cape === "string") return void v.loadCape(cape, { backEquipment });
     v.loadCape(cape.frames[0], { backEquipment });
     if (cape.frames.length < 2) return;
@@ -114,7 +138,7 @@ export function SkinViewer3D({
       if (map) map.needsUpdate = true;
     }, Math.max(30, cape.delay));
     return () => clearInterval(timer);
-  }, [cape, elytra]);
+  }, [cape, elytra, wings]);
 
   useEffect(() => {
     const v = viewerRef.current;
@@ -123,6 +147,178 @@ export function SkinViewer3D({
     if (anim) anim.speed = animation === "run" ? 0.9 : 0.75;
     v.animation = anim;
   }, [animation]);
+
+  useEffect(() => {
+    const v = viewerRef.current;
+    if (!v || !hat) return;
+    let built: BuiltHat | null = null;
+    let raf = 0;
+    let gone = false;
+    const motion = new HatMotion();
+    motion.drop();
+    const img = new Image();
+    img.src = hat.image;
+    img
+      .decode()
+      .then(() => {
+        if (gone) return;
+        const h = buildHat(hat, img);
+        built = h;
+        v.playerObject.skin.head.add(h.root);
+        v.playerWrapper.updateMatrixWorld(true);
+        const top = new Box3().setFromObject(h.root).max.y - v.playerWrapper.position.y;
+        frameRef.current.hatShift = -Math.max(0, top - 16) / 2;
+        frameRef.current.hatFit = Math.min(1, 42 / (top + 22));
+        reframe();
+        let last = performance.now();
+        let amp = 0.3;
+        const tick = (now: number) => {
+          raf = requestAnimationFrame(tick);
+          const dt = (now - last) / 1000;
+          last = now;
+          if (v.renderPaused) return;
+          const skin = v.playerObject.skin;
+          const kind = animationRef.current;
+          const leg = skin.rightLeg.rotation.x;
+          amp = Math.max(amp * 0.995, Math.abs(leg), 0.3);
+          const moving = kind === "walk" || kind === "run";
+          const s = Math.max(-1, Math.min(1, leg / amp));
+          applyHatPose(
+            h,
+            motion.step(dt, {
+              yaw: (-skin.head.rotation.y * 180) / Math.PI,
+              speed: kind === "run" ? 5.6 : kind === "walk" ? 3 : 0,
+              vy: 0,
+              walkPhase: Math.asin(s) / 0.6662,
+              walkAmount: moving ? (kind === "run" ? 1 : 0.6) : 0,
+            }),
+          );
+        };
+        raf = requestAnimationFrame(tick);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      if (built) {
+        built.root.removeFromParent();
+        frameRef.current.hatShift = 0;
+        frameRef.current.hatFit = 1;
+        reframe();
+        built.dispose();
+      }
+    };
+  }, [hat]);
+
+  useEffect(() => {
+    const v = viewerRef.current;
+    if (!v || !wings || elytra) return;
+    let built: BuiltHat | null = null;
+    let fx: WingEffects | null = null;
+    let raf = 0;
+    let gone = false;
+    const holder = new Group();
+    holder.position.y = 6;
+    const motion = new WingMotion();
+    motion.unfold();
+    const img = new Image();
+    img.src = wings.image;
+    img
+      .decode()
+      .then(() => {
+        if (gone) return;
+        const w = buildHat(wings, img);
+        built = w;
+        holder.add(w.root);
+        v.playerObject.skin.body.add(holder);
+        if (wings.effect) {
+          const effects = new WingEffects(wings.effect, w);
+          fx = effects;
+          v.scene.add(effects.points);
+        }
+        let last = performance.now();
+        const tick = (now: number) => {
+          raf = requestAnimationFrame(tick);
+          const dt = (now - last) / 1000;
+          last = now;
+          if (v.renderPaused) return;
+          const kind = animationRef.current;
+          applyWingPose(
+            w,
+            motion.step(dt, {
+              speed: kind === "run" ? 5.6 : kind === "walk" ? 3 : 0,
+              vy: 0,
+              crouching: kind === "crouch",
+              flying: false,
+              rest: 0.5,
+              show: true,
+            }),
+          );
+          fx?.step(dt, motion.intensity);
+        };
+        raf = requestAnimationFrame(tick);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      holder.removeFromParent();
+      if (built) built.dispose();
+      if (fx) fx.dispose();
+    };
+  }, [wings, elytra]);
+
+  useEffect(() => {
+    const v = viewerRef.current;
+    if (!v || !aura) return;
+    let built: BuiltHat | null = null;
+    let fx: AuraEffects | null = null;
+    let raf = 0;
+    let gone = false;
+    const img = new Image();
+    img.src = aura.image;
+    img
+      .decode()
+      .then(() => {
+        if (gone) return;
+        const a = buildHat(aura, img);
+        built = a;
+        v.playerObject.add(a.root);
+        frameRef.current.auraShift = 5;
+        frameRef.current.auraFit = 0.86;
+        reframe();
+        if (aura.effect) {
+          const effects = new AuraEffects(aura.effect);
+          fx = effects;
+          a.root.add(effects.points);
+        }
+        let last = performance.now();
+        let time = 0;
+        const tick = (now: number) => {
+          raf = requestAnimationFrame(tick);
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          if (v.renderPaused) return;
+          time += dt;
+          applyAuraPose(a, time);
+          fx?.step(dt);
+        };
+        raf = requestAnimationFrame(tick);
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      if (fx) fx.dispose();
+      frameRef.current.auraShift = 0;
+      frameRef.current.auraFit = 1;
+      reframe();
+      if (built) {
+        built.root.removeFromParent();
+        built.dispose();
+      }
+    };
+  }, [aura]);
 
   useEffect(() => {
     const v = viewerRef.current;
@@ -138,7 +334,7 @@ export function SkinViewer3D({
 
   useEffect(() => {
     const v = viewerRef.current;
-    if (v) v.zoom = zoom;
+    if (v) v.zoom = zoom * fitRef.current;
   }, [zoom]);
 
   useEffect(() => {

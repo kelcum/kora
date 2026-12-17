@@ -30,7 +30,7 @@ export function UpdateDialog() {
       onClose={() => !busy && set({ update: false })}
       dismissable={!busy}
       icon={<ArrowUpCircle />}
-      title={`Vitra ${update?.version ?? ""} is ready`}
+      title={`KØRA ${update?.version ?? ""} is ready`}
       description={current ? `You have ${current}. Your instances, worlds and settings stay exactly as they are.` : undefined}
       footer={
         <>
@@ -60,11 +60,11 @@ export function UpdateDialog() {
           <div className="col" style={{ gap: 6 }}>
             <ProgressBar value={status === "installing" ? 1 : progress} />
             <span className="t-faint" style={{ fontSize: 12.5 }}>
-              {status === "installing" ? "Installing. Vitra will close and reopen by itself." : "Downloading and checking the signature…"}
+              {status === "installing" ? "Installing. KØRA will close and reopen by itself." : "Downloading and checking the signature…"}
             </span>
           </div>
         )}
-        {gameRunning && !busy && <Notice tone="warning">Close Minecraft first. Updating restarts Vitra.</Notice>}
+        {gameRunning && !busy && <Notice tone="warning">Close Minecraft first. Updating restarts KØRA.</Notice>}
         {status === "error" && error && <Notice tone="danger">The update didn't go through: {error}</Notice>}
       </div>
     </Modal>

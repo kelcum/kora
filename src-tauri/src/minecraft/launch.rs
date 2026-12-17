@@ -337,7 +337,7 @@ fn write_launch_record(state: &AppState, inst: &Instance, java: &Path, args: &[S
         }
     };
     let mut out = format!(
-        "Vitra {} — launch of \"{}\" at {}\nJava: {}\n\n",
+        "KØRA {} — launch of \"{}\" at {}\nJava: {}\n\n",
         env!("CARGO_PKG_VERSION"),
         inst.name,
         chrono::Local::now().format("%Y-%m-%d %H:%M:%S"),
