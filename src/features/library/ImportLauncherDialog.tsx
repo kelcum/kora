@@ -56,7 +56,7 @@ export function ImportLauncherDialog({ open, onClose }: { open: boolean; onClose
       onClose={onClose}
       icon={<HardDriveDownload />}
       title="Import from another launcher"
-      description="Prism, MultiMC, CurseForge, Modrinth App, ATLauncher, GDLauncher and the Minecraft Launcher. Mods, config, packs, shaders and worlds are copied into a new Vitra instance; the original stays exactly as it is."
+      description="Prism, MultiMC, CurseForge, Modrinth App, ATLauncher, GDLauncher and the Minecraft Launcher. Mods, config, packs, shaders and worlds are copied into a new KØRA instance; the original stays exactly as it is."
       size="wide"
       footer={
         <>
@@ -78,7 +78,7 @@ export function ImportLauncherDialog({ open, onClose }: { open: boolean; onClose
       ) : found.length === 0 ? (
         !error && (
           <Empty icon={<FolderSearch />} title="No instances found">
-            Vitra checked where Prism, MultiMC, CurseForge, Modrinth App, ATLauncher, GDLauncher and the Minecraft Launcher keep their
+            KØRA checked where Prism, MultiMC, CurseForge, Modrinth App, ATLauncher, GDLauncher and the Minecraft Launcher keep their
             instances. If yours are somewhere else, choose the folder.
           </Empty>
         )

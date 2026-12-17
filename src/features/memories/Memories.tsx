@@ -210,7 +210,7 @@ export default function Memories() {
       ) : all.length === 0 ? (
         <div className="glass">
           <Empty icon={<Images />} title="No memories yet">
-            Play, and Vitra keeps a picture of your big moments: your first diamonds, the first trip to the Nether,
+            Play, and KØRA keeps a picture of your big moments: your first diamonds, the first trip to the Nether,
             beating the Ender Dragon. It works with every Minecraft version and modpack, and nothing runs inside the game.
           </Empty>
         </div>

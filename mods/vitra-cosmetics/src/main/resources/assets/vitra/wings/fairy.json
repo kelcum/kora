@@ -1,0 +1,172 @@
+{
+ "id": "fairy",
+ "name": "Fairy wings",
+ "order": 3,
+ "glow": true,
+ "double": true,
+ "effect": "glitter",
+ "texture": [
+  64,
+  64
+ ],
+ "root": {
+  "name": "wings",
+  "pivot": [
+   0,
+   1.5,
+   2.4
+  ],
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "flex": 0.0,
+  "bob": 0.0,
+  "cubes": [],
+  "children": [
+   {
+    "name": "left",
+    "pivot": [
+     1.25,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "flex": 0.0,
+    "bob": 0.0,
+    "cubes": [
+     {
+      "from": [
+       0,
+       -4,
+       0
+      ],
+      "size": [
+       7,
+       17,
+       0
+      ],
+      "uv": [
+       0,
+       0
+      ],
+      "inflate": 0.0
+     }
+    ],
+    "children": [
+     {
+      "name": "left_tip",
+      "pivot": [
+       7,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "flex": 0.0,
+      "bob": 0.0,
+      "cubes": [
+       {
+        "from": [
+         0,
+         -4,
+         0
+        ],
+        "size": [
+         10,
+         17,
+         0
+        ],
+        "uv": [
+         14,
+         0
+        ],
+        "inflate": 0.0
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   {
+    "name": "right",
+    "pivot": [
+     -1.25,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "flex": 0.0,
+    "bob": 0.0,
+    "cubes": [
+     {
+      "from": [
+       -7,
+       -4,
+       0
+      ],
+      "size": [
+       7,
+       17,
+       0
+      ],
+      "uv": [
+       34,
+       0
+      ],
+      "inflate": 0.0
+     }
+    ],
+    "children": [
+     {
+      "name": "right_tip",
+      "pivot": [
+       -7,
+       0,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "flex": 0.0,
+      "bob": 0.0,
+      "cubes": [
+       {
+        "from": [
+         -10,
+         -4,
+         0
+        ],
+        "size": [
+         10,
+         17,
+         0
+        ],
+        "uv": [
+         0,
+         17
+        ],
+        "inflate": 0.0
+       }
+      ],
+      "children": []
+     }
+    ]
+   }
+  ]
+ }
+}

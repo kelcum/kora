@@ -136,9 +136,9 @@ function diagnose(text: string): string[] {
   if (t.includes("unsupported class file major version"))
     hints.push("The mod loader (or a mod) is too old to read this Minecraft version's code. Update the loader in the instance's settings, or use Fabric for the newest Minecraft versions.");
   if (t.includes("unsupportedclassversionerror") || t.includes("has been compiled by a more recent version of the java runtime"))
-    hints.push("A mod or the game needs a newer Java version. Set the instance's Java to Automatic so Vitra picks the right runtime.");
+    hints.push("A mod or the game needs a newer Java version. Set the instance's Java to Automatic so KØRA picks the right runtime.");
   if (t.includes("modresolutionexception") || t.includes("incompatible mod set") || t.includes("requires") && t.includes("mod"))
-    hints.push("Some mods have missing or conflicting dependencies. Open the Mods tab — Vitra can check for updates and missing requirements.");
+    hints.push("Some mods have missing or conflicting dependencies. Open the Mods tab — KØRA can check for updates and missing requirements.");
   if (t.includes("mixin") && (t.includes("failed") || t.includes("error")))
     hints.push("A mod failed to patch the game (Mixin error). This usually means two mods conflict or a mod is for a different Minecraft version.");
   if (t.includes("pixel format not accelerated") || t.includes("glfw error") || t.includes("opengl"))

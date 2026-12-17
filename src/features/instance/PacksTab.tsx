@@ -243,7 +243,7 @@ export function ShadersTab({ instance }: { instance: InstanceView }) {
           {irisPossible ? (
             <div className="row" style={{ alignItems: "center", gap: 12 }}>
               <span className="grow">
-                Shader packs need the <b>Iris</b> mod (it brings <b>Sodium</b> along for performance). Vitra won't install
+                Shader packs need the <b>Iris</b> mod (it brings <b>Sodium</b> along for performance). KØRA won't install
                 rendering mods without asking.
               </span>
               <Button size="sm" variant="primary" icon={<Sparkles />} loading={installing} onClick={installIris}>

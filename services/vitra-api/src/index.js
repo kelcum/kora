@@ -9,6 +9,11 @@ const MAX_CAPE_FRAMES = 48;
 const MAX_CAPE_PIXELS = 256 * 128 * 48;
 const MAX_UPLOADS_PER_DAY = 20;
 const MAX_LOOKUP = 300;
+const LOOKS = {
+  hat: ['crown', 'tophat', 'wizard', 'beanie', 'party', 'halo'],
+  wings: ['angel', 'dragon', 'butterfly', 'fairy'],
+  aura: ['celestial', 'inferno', 'frost', 'void', 'sakura', 'spirit'],
+};
 const UUID_RE = /^[0-9a-f]{32}$/;
 const NAME_RE = /^[A-Za-z0-9_]{1,16}$/;
 const SNOWFLAKE_RE = /^\d{17,20}$/;
@@ -83,6 +88,9 @@ async function route(req, env, ctx, url) {
   if (p === '/v1/nowplaying' && m === 'GET') return getNowPlaying(env);
   if (p === '/v1/nowplaying' && m === 'PUT') return putNowPlaying(env, req, await body(req, MAX_NOW_PLAYING_BYTES));
   if (p === '/v1/me/cape' && m === 'PUT') return setCape(env, await body(req));
+  if (p === '/v1/me/hat' && m === 'PUT') return setLook(env, 'hat', await body(req, 16384));
+  if (p === '/v1/me/wings' && m === 'PUT') return setLook(env, 'wings', await body(req, 16384));
+  if (p === '/v1/me/aura' && m === 'PUT') return setLook(env, 'aura', await body(req, 16384));
   if (p === '/v1/badge-requests' && m === 'POST') return submitBadgeRequest(env, req, await body(req, MAX_BADGE_BODY_BYTES * 2));
   if (p === '/v1/admin/badge-requests' && m === 'GET') return listBadgeRequests(env, req, url);
   if (p === '/v1/badges/hidden' && m === 'GET') return hiddenBadgeUsers(env);
@@ -212,13 +220,13 @@ async function lookup(env, list, presence) {
   for (let i = 0; i < ids.length; i += 90) {
     const chunk = ids.slice(i, i + 90);
     const { results } = await env.DB.prepare(
-      `SELECT u.uuid, u.last_seen, c.id, c.w, c.h, c.frames, c.delay FROM users u
+      `SELECT u.uuid, u.last_seen, u.hat, u.wings, u.aura, c.id, c.w, c.h, c.frames, c.delay FROM users u
        LEFT JOIN capes c ON c.id = u.cape WHERE u.uuid IN (${chunk.map((_, j) => '?' + (j + 1)).join(',')})`
     ).bind(...chunk).all();
     for (const r of results) {
       out[r.uuid] = presence
-        ? { online: now - r.last_seen < ONLINE_MS, badge: badgeFor(env, r.uuid), cape: r.id ? capeInfo(r) : null }
-        : { online: false, badge: null, cape: r.id ? capeInfo(r) : null };
+        ? { online: now - r.last_seen < ONLINE_MS, badge: badgeFor(env, r.uuid), cape: r.id ? capeInfo(r) : null, hat: lookOf('hat', r), wings: lookOf('wings', r), aura: lookOf('aura', r) }
+        : { online: false, badge: null, cape: r.id ? capeInfo(r) : null, hat: lookOf('hat', r), wings: lookOf('wings', r), aura: lookOf('aura', r) };
     }
   }
   return out;
@@ -228,15 +236,22 @@ const isAdmin = (env, uuid) => (env.ADMINS || '').split(',').map(s => s.trim()).
 const customBadge = (env, uuid) => (env.BADGES || '').split(',').map(s => s.trim().split(':')).find(([u]) => u === uuid)?.[1];
 const badgeFor = (env, uuid) => (isAdmin(env, uuid) ? 'owner' : customBadge(env, uuid) || 'vitra');
 
+const lookOf = (kind, r) => (LOOKS[kind].includes(r[kind]) ? r[kind] : null);
+
 const capeInfo = r => ({ id: r.id, url: `https://api.xan.gripe/v1/capes/${r.id}.png`, w: r.w, h: r.h, frames: r.frames, delay: r.delay });
 
 async function player(env, uuid, own) {
   const r = await env.DB.prepare(
-    'SELECT u.uuid, u.name, u.last_seen, c.id, c.w, c.h, c.frames, c.delay FROM users u LEFT JOIN capes c ON c.id = u.cape WHERE u.uuid = ?1'
+    'SELECT u.uuid, u.name, u.last_seen, u.hat, u.wings, u.aura, c.id, c.w, c.h, c.frames, c.delay FROM users u LEFT JOIN capes c ON c.id = u.cape WHERE u.uuid = ?1'
   ).bind(uuid).first();
   const cape = r?.id ? capeInfo(r) : null;
-  if (!own) return json({ cape });
-  return r ? { vitra: true, name: r.name, online: Date.now() - r.last_seen < ONLINE_MS, badge: badgeFor(env, r.uuid), cape } : { vitra: false, cape: null };
+  const hat = r ? lookOf('hat', r) : null;
+  const wings = r ? lookOf('wings', r) : null;
+  const aura = r ? lookOf('aura', r) : null;
+  if (!own) return json({ cape, hat, wings, aura });
+  return r
+    ? { vitra: true, name: r.name, online: Date.now() - r.last_seen < ONLINE_MS, badge: badgeFor(env, r.uuid), cape, hat, wings, aura }
+    : { vitra: false, cape: null, hat: null, wings: null, aura: null };
 }
 
 async function stats(env) {
@@ -308,6 +323,15 @@ async function setCape(env, b) {
     throw new HttpError(400, 'Pick a cape, upload one, or remove yours.');
   }
   await env.DB.prepare('UPDATE users SET cape = ?1 WHERE uuid = ?2').bind(capeId, who.uuid).run();
+  return json(await player(env, who.uuid, true));
+}
+
+async function setLook(env, kind, b) {
+  const id = b[kind] == null ? null : String(b[kind]);
+  if (id !== null && !LOOKS[kind].includes(id)) throw new HttpError(404, kind === 'hat' ? 'No such hat.' : kind === 'wings' ? 'No such wings.' : 'No such aura.');
+  const who = await verifyProof(b.name, b.proof, id ? `${kind}:${id}` : `${kind}:remove`);
+  await upsertUser(env, who);
+  await env.DB.prepare(`UPDATE users SET ${kind} = ?1 WHERE uuid = ?2`).bind(id, who.uuid).run();
   return json(await player(env, who.uuid, true));
 }
 

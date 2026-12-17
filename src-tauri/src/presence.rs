@@ -12,7 +12,7 @@ use crate::state::AppState;
 use crate::util;
 
 const DISCORD_APP_ID: &str = "1557364725438746676";
-const GET_VITRA: &str = "https://xan.gripe/vitra/";
+const GET_KORA: &str = "https://xan.gripe/kora/";
 const RETRY: Duration = Duration::from_secs(20);
 const SERVER_REFRESH: Duration = Duration::from_secs(60);
 const MIN_GAP: Duration = Duration::from_secs(4);
@@ -193,9 +193,14 @@ async fn activity(
 ) -> (Value, bool) {
     let game = state.presence.games.lock().unwrap().last().cloned();
     let mut on_server = false;
-    let (details, line, since) = match game {
-        None => ("In the launcher".to_string(), format!("Vitra v{version}"), launched_at),
+    let (details, line, since, badge, badge_text) = match game {
+        None => ("In the launcher".to_string(), format!("KØRA v{version}"), launched_at, "launcher", "In the launcher"),
         Some(game) => {
+            let (badge, badge_text) = match &game.place {
+                Place::Menu => ("menu", "Main menu"),
+                Place::World => ("world", "Singleplayer"),
+                Place::Server(_) => ("server", "Multiplayer"),
+            };
             let line = match &game.place {
                 Place::Menu => "In the main menu".to_string(),
                 Place::World => "In singleplayer".to_string(),
@@ -205,7 +210,7 @@ async fn activity(
                 }
                 Place::Server(_) => "On a server".to_string(),
             };
-            (format!("Playing {}", game.title), line, game.started_at)
+            (format!("Playing {}", game.title), line, game.started_at, badge, badge_text)
         }
     };
     let activity = json!({
@@ -213,8 +218,13 @@ async fn activity(
         "details": clip(&details),
         "state": clip(&line),
         "timestamps": { "start": since / 1000 },
-        "assets": { "large_image": "vitra", "large_text": format!("Vitra v{version}") },
-        "buttons": [{ "label": "Get Vitra", "url": GET_VITRA }],
+        "assets": {
+            "large_image": "kora",
+            "large_text": format!("KØRA v{version}"),
+            "small_image": badge,
+            "small_text": badge_text,
+        },
+        "buttons": [{ "label": "Get KØRA", "url": GET_KORA }],
     });
     (activity, on_server)
 }

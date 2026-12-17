@@ -215,7 +215,7 @@ function Launcher({ s, update }: SectionProps) {
   return (
     <>
       <h2 className="settings-title">Launcher</h2>
-      <Field label="Open on" description="The page shown when Vitra starts.">
+      <Field label="Open on" description="The page shown when KØRA starts.">
         <Select
           value={s.startupPage}
           onChange={(startupPage) => update({ startupPage })}
@@ -235,30 +235,30 @@ function Launcher({ s, update }: SectionProps) {
           onChange={(onGameLaunch) => update({ onGameLaunch })}
           width={200}
           options={[
-            { value: "minimize", label: "Minimize Vitra" },
-            { value: "hide", label: "Hide Vitra" },
-            { value: "keep", label: "Keep Vitra open" },
+            { value: "minimize", label: "Minimize KØRA" },
+            { value: "hide", label: "Hide KØRA" },
+            { value: "keep", label: "Keep KØRA open" },
           ]}
         />
       </Field>
-      <Field label="Bring Vitra back when the game closes">
+      <Field label="Bring KØRA back when the game closes">
         <Toggle checked={s.reopenOnExit} onChange={(v) => update({ reopenOnExit: v })} disabled={s.onGameLaunch === "keep"} />
       </Field>
       <Field label="Show Minecraft updates on Home" description="Official Java Edition patch notes from Mojang.">
         <Toggle checked={s.showNews} onChange={(v) => update({ showNews: v })} />
       </Field>
       <Field
-        label="Vitra badges and capes"
+        label="KØRA badges and capes"
         description={
           <>
-            In Fabric 26.3 instances, shows the Vitra badge next to players using Vitra and everyone's Vitra capes, and
-            yours to them. Uses Vitra's server, api.xan.gripe: it gets your player name and UUID, and while you play,
-            that you're on Vitra and the UUIDs of players around you.{" "}
+            In Fabric 26.3 instances, shows the KØRA badge next to players using KØRA and everyone's KØRA capes, and
+            yours to them. Uses KØRA's server, api.xan.gripe: it gets your player name and UUID, and while you play,
+            that you're on KØRA and the UUIDs of players around you.{" "}
             <a
-              href="https://xan.gripe/vitra/privacy/"
+              href="https://xan.gripe/kora/privacy/"
               onClick={(e) => {
                 e.preventDefault();
-                api.openUrl("https://xan.gripe/vitra/privacy/");
+                api.openUrl("https://xan.gripe/kora/privacy/");
               }}
             >
               Privacy
@@ -271,7 +271,7 @@ function Launcher({ s, update }: SectionProps) {
       <VitraDataField />
       <Field
         label="Discord status"
-        description="Shows on your Discord profile that you're using Vitra, and what you're playing. Needs the Discord app running; turning this off clears it."
+        description="Shows on your Discord profile that you're using KØRA, and what you're playing. Needs the Discord app running; turning this off clears it."
       >
         <Toggle checked={s.discordPresence} onChange={(v) => update({ discordPresence: v })} />
       </Field>
@@ -280,7 +280,7 @@ function Launcher({ s, update }: SectionProps) {
       </Field>
       <Field
         label="Memories"
-        description="Keeps a picture of big moments while you play, like your first diamonds or beating the Ender Dragon, in every version and modpack. In Fabric 26.3 instances also where it happened, first visits to rare biomes and rare mobs you spot (Vitra adds its mod for this, which stays offline when badges and capes are off). Pictures stay on this PC."
+        description="Keeps a picture of big moments while you play, like your first diamonds or beating the Ender Dragon, in every version and modpack. In Fabric 26.3 instances also where it happened, first visits to rare biomes and rare mobs you spot (KØRA adds its mod for this, which stays offline when badges and capes are off). Pictures stay on this PC."
       >
         <Toggle checked={s.memories} onChange={(v) => update({ memories: v })} />
       </Field>
@@ -289,7 +289,7 @@ function Launcher({ s, update }: SectionProps) {
       </Field>
       <Field
         label="Clips"
-        description="Also keeps a short video of each moment. While you play, Vitra records the game window in the background and only keeps the seconds around a moment, using your graphics card's video encoder. Starts with your next game. No sound yet."
+        description="Also keeps a short video of each moment. While you play, KØRA records the game window in the background and only keeps the seconds around a moment, using your graphics card's video encoder. Starts with your next game. No sound yet."
       >
         <Toggle checked={s.clips} onChange={(v) => update({ clips: v })} disabled={!s.memories} />
       </Field>
@@ -348,7 +348,7 @@ function GameDefaults({ s, update }: SectionProps) {
   return (
     <>
       <h2 className="settings-title">Game defaults</h2>
-      <Field stack label="Default memory" description="Used by instances without their own memory setting. Vitra never allocates all of your RAM.">
+      <Field stack label="Default memory" description="Used by instances without their own memory setting. KØRA never allocates all of your RAM.">
         <Slider value={s.defaultMemoryMb} min={1024} max={max} step={256} onChange={(v) => update({ defaultMemoryMb: v })} format={formatMb} />
       </Field>
       <Field label="Default mod loader for new instances">
@@ -590,14 +590,14 @@ function Accounts({ s, update }: SectionProps) {
       )}
       <div className="settings-sub">Security</div>
       <p className="t-muted" style={{ fontSize: 13, lineHeight: 1.6, margin: "0 0 8px" }}>
-        Sign-in happens on Microsoft's website — Vitra never sees your password. Sign-in tokens are encrypted on disk with
+        Sign-in happens on Microsoft's website — KØRA never sees your password. Sign-in tokens are encrypted on disk with
         a key kept in your operating system's credential store (Windows Credential Manager / macOS Keychain).
       </p>
       <div className="settings-sub">Advanced</div>
       <Field
         stack
         label="Custom Microsoft app"
-        description="Vitra signs in with its own Microsoft app, so this stays empty. Only developers with their own Mojang-approved Azure app need it."
+        description="KØRA signs in with its own Microsoft app, so this stays empty. Only developers with their own Mojang-approved Azure app need it."
       >
         <div className="row">
           <TextInput
@@ -617,7 +617,7 @@ function Accounts({ s, update }: SectionProps) {
                 return;
               }
               update({ msaClientId: id || null });
-              toast.success(id ? "Custom app saved" : "Using Vitra's built-in sign-in");
+              toast.success(id ? "Custom app saved" : "Using KØRA's built-in sign-in");
             }}
           >
             Save
@@ -628,7 +628,7 @@ function Accounts({ s, update }: SectionProps) {
               onClick={() => {
                 setClientId("");
                 update({ msaClientId: null });
-                toast.success("Using Vitra's built-in sign-in");
+                toast.success("Using KØRA's built-in sign-in");
               }}
             >
               Use built-in
@@ -674,7 +674,7 @@ function About() {
       <div className="about">
         <Logo size={56} />
         <div>
-          <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em" }}>Vitra</div>
+          <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em" }}>KØRA</div>
           <div className="t-muted">Version {version ?? "…"}</div>
         </div>
       </div>
@@ -686,7 +686,7 @@ function About() {
       <Field
         label={
           status === "available" && available
-            ? `Vitra ${available.version} is available`
+            ? `KØRA ${available.version} is available`
             : status === "current"
               ? "You're on the latest version"
               : "Check for updates"
@@ -696,7 +696,7 @@ function About() {
             ? `Couldn't check: ${error}`
             : lastChecked
               ? `Last checked ${new Date(lastChecked).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
-              : "Updates are signed, so Vitra only installs real ones."
+              : "Updates are signed, so KØRA only installs real ones."
         }
       >
         {status === "available" ? (
@@ -710,7 +710,7 @@ function About() {
         )}
       </Field>
       {s && (
-        <Field label="Check automatically" description="When Vitra starts and every few hours. You always choose when to install.">
+        <Field label="Check automatically" description="When KØRA starts and every few hours. You always choose when to install.">
           <Toggle checked={s.checkUpdates} onChange={(v) => update({ checkUpdates: v })} />
         </Field>
       )}
@@ -749,8 +749,8 @@ function VitraDataField() {
   if (!account) return null;
   return (
     <Field
-      label="Your Vitra cosmetics data"
-      description="Deletes your record on api.xan.gripe: your name and UUID, when you last played on Vitra, your Vitra cape and the capes you uploaded."
+      label="Your KØRA cosmetics data"
+      description="Deletes your record on api.xan.gripe: your name and UUID, when you last played on KØRA, your KØRA cape and the capes you uploaded."
     >
       <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => setConfirming(true)}>
         Delete
@@ -759,8 +759,8 @@ function VitraDataField() {
         open={confirming}
         danger
         icon={<Trash2 />}
-        title="Delete your Vitra cosmetics data?"
-        description={`Removes ${account.name}'s record from Vitra's server, including your Vitra cape and uploaded capes. If badges and capes stay on, a new record is made the next time you play a Fabric 26.3 instance, without a cape.`}
+        title="Delete your KØRA cosmetics data?"
+        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape and uploaded capes. If badges and capes stay on, a new record is made the next time you play a Fabric 26.3 instance, without a cape.`}
         confirmLabel="Delete"
         busy={busy}
         onClose={() => setConfirming(false)}
@@ -769,7 +769,7 @@ function VitraDataField() {
           try {
             await api.deleteVitraData();
             forgetAccountData();
-            toast.success("Your Vitra cosmetics data is deleted");
+            toast.success("Your KØRA cosmetics data is deleted");
             setConfirming(false);
           } catch (e) {
             toast.error("Couldn't delete your data", errorMessage(e));

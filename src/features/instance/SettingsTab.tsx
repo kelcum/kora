@@ -254,7 +254,7 @@ function JavaPicker({ value, javas, onChange }: { value: string | null; javas: J
       ...javas.map((j) => ({
         value: j.path,
         label: `Java ${j.major} · ${j.vendor || "Unknown vendor"}`,
-        description: j.source === "managed" ? `Managed by Vitra (${j.version})` : j.path,
+        description: j.source === "managed" ? `Managed by KØRA (${j.version})` : j.path,
       })),
     ];
     if (value && !javas.some((j) => j.path === value)) {

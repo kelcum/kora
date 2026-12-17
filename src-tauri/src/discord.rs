@@ -145,7 +145,7 @@ mod tests {
         let id = std::env::var("VITRA_DISCORD_ID").unwrap_or_else(|_| "1".into());
         match Client::connect(&id).await {
             Ok(mut c) => {
-                c.set_activity(Some(&json!({ "details": "Testing Vitra", "state": "Rich Presence test" }))).await.unwrap();
+                c.set_activity(Some(&json!({ "details": "Testing KØRA", "state": "Rich Presence test" }))).await.unwrap();
                 tokio::time::sleep(Duration::from_secs(8)).await;
                 c.set_activity(None).await.unwrap();
                 println!("connected, showed and cleared a status");
