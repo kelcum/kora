@@ -1,7 +1,7 @@
 [package]
 name = "vitra"
-version = "0.1.10"
-description = "Vitra — a fast, beautiful Minecraft launcher"
+version = "0.1.11"
+description = "KØRA — Minecraft, launched beautifully"
 edition = "2024"
 
 [lib]

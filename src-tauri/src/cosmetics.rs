@@ -53,7 +53,7 @@ static GAME_TOKEN: Mutex<Option<(String, String, i64)>> = Mutex::new(None);
 async fn api_error(resp: reqwest::Response) -> Error {
     let status = resp.status();
     let msg = resp.json::<Value>().await.ok().and_then(|v| v["error"].as_str().map(String::from));
-    Error::Msg(msg.unwrap_or_else(|| format!("Vitra's cape server answered {status}.")))
+    Error::Msg(msg.unwrap_or_else(|| format!("KØRA's cape server answered {status}.")))
 }
 
 #[derive(Deserialize)]
@@ -121,7 +121,7 @@ async fn game_token(state: &AppState, identity: &Identity) -> Result<String> {
         return Err(api_error(resp).await);
     }
     let body: Value = resp.json().await?;
-    let token = body["token"].as_str().ok_or_else(|| Error::Msg("Vitra's cape server sent no token.".into()))?.to_string();
+    let token = body["token"].as_str().ok_or_else(|| Error::Msg("KØRA's cape server sent no token.".into()))?.to_string();
     let expires = util::now_millis() + body["expiresIn"].as_i64().unwrap_or(0);
     *GAME_TOKEN.lock().unwrap() = Some((identity.uuid.clone(), token.clone(), expires));
     Ok(token)
@@ -142,7 +142,7 @@ pub async fn launch_args(state: &AppState, inst: &Instance, identity: &Identity)
     } else if !identity.demo {
         match game_token(state, identity).await {
             Ok(token) => args.push(format!("-Dvitra.cosmetics.token={token}")),
-            Err(e) => log::warn!("Vitra badge is off for this session: {e}"),
+            Err(e) => log::warn!("KØRA badge is off for this session: {e}"),
         }
     }
     args
@@ -234,4 +234,43 @@ pub async fn set_vitra_cape(
         return Err(api_error(resp).await);
     }
     Ok(serde_json::from_value(resp.json::<Value>().await?["cape"].take()).ok().flatten())
+}
+
+fn look_kind(kind: &str) -> Result<&'static str> {
+    match kind {
+        "hat" => Ok("hat"),
+        "wings" => Ok("wings"),
+        "aura" => Ok("aura"),
+        _ => bail!("Unknown cosmetic."),
+    }
+}
+
+#[tauri::command]
+pub async fn vitra_look(state: State<'_, Arc<AppState>>, kind: String) -> Result<Option<String>> {
+    let kind = look_kind(&kind)?;
+    let Some(account) = auth::active_account(&state) else { return Ok(None) };
+    let resp = state.http.get(format!("{API}/v1/players/{}", account.uuid.replace('-', ""))).send().await?;
+    if !resp.status().is_success() {
+        return Err(api_error(resp).await);
+    }
+    Ok(resp.json::<Value>().await?[kind].as_str().map(String::from))
+}
+
+#[tauri::command]
+pub async fn set_vitra_look(state: State<'_, Arc<AppState>>, kind: String, id: Option<String>) -> Result<Option<String>> {
+    let kind = look_kind(&kind)?;
+    let (account, token) = auth::access_token(&state).await?;
+    let purpose = match &id {
+        Some(id) if id.len() <= 32 && id.bytes().all(|b| b.is_ascii_lowercase()) => format!("{kind}:{id}"),
+        Some(_) => bail!("That cosmetic doesn't exist."),
+        None => format!("{kind}:remove"),
+    };
+    let proof = proof(&state, &account.uuid, &token, &purpose).await?;
+    let mut body = json!({ "name": account.name, "proof": proof });
+    body[kind] = json!(id);
+    let resp = state.http.put(format!("{API}/v1/me/{kind}")).json(&body).send().await?;
+    if !resp.status().is_success() {
+        return Err(api_error(resp).await);
+    }
+    Ok(resp.json::<Value>().await?[kind].as_str().map(String::from))
 }

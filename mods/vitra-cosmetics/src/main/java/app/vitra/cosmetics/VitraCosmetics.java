@@ -28,6 +28,7 @@ public final class VitraCosmetics implements ClientModInitializer {
             "net.minecraft.world.entity.player.Player",
             "net.minecraft.client.player.AbstractClientPlayer",
             "net.minecraft.client.gui.components.PlayerTabOverlay",
+            "net.minecraft.client.renderer.entity.player.AvatarRenderer",
         }) {
             try {
                 Class.forName(c, true, VitraCosmetics.class.getClassLoader());

@@ -23,9 +23,10 @@ import java.util.concurrent.TimeUnit;
 public final class Directory {
     public record Cape(String id, String url, int width, int height, int frames, int delay) {}
 
-    private record Entry(boolean vitra, boolean online, String badge, Cape cape, long fetched) {}
+    private record Entry(boolean vitra, boolean online, String badge, Cape cape, String hat, String wings, String aura, long fetched) {}
 
     private static final long REFRESH_MS = TimeUnit.MINUTES.toMillis(3);
+    private static final long SELF_MS = TimeUnit.SECONDS.toMillis(8);
     private static final long PING_MS = TimeUnit.SECONDS.toMillis(60);
     private static final int BATCH = 250;
 
@@ -51,6 +52,21 @@ public final class Directory {
     public static Cape cape(UUID id) {
         Entry e = players.get(id);
         return e == null ? null : e.cape;
+    }
+
+    public static String hat(UUID id) {
+        Entry e = players.get(id);
+        return e == null ? null : e.hat;
+    }
+
+    public static String wings(UUID id) {
+        Entry e = players.get(id);
+        return e == null ? null : e.wings;
+    }
+
+    public static String aura(UUID id) {
+        Entry e = players.get(id);
+        return e == null ? null : e.aura;
     }
 
     private static UUID self() {
@@ -83,14 +99,15 @@ public final class Directory {
                 tokenWorks = false;
             } else {
                 store(ask, res, now);
-                players.compute(self(), (k, e) -> new Entry(true, true, e == null ? "vitra" : e.badge, e == null ? null : e.cape, now));
+                players.compute(self(), (k, e) -> new Entry(true, true, e == null ? "vitra" : e.badge, e == null ? null : e.cape, e == null ? null : e.hat, e == null ? null : e.wings, e == null ? null : e.aura, now));
             }
             return;
         }
         List<UUID> unknown = new ArrayList<>();
+        UUID me = self();
         for (UUID id : around) {
             Entry e = players.get(id);
-            if (e == null || now - e.fetched > REFRESH_MS) unknown.add(id);
+            if (e == null || now - e.fetched > (id.equals(me) ? SELF_MS : REFRESH_MS)) unknown.add(id);
             if (unknown.size() == BATCH) break;
         }
         if (unknown.isEmpty()) return;
@@ -133,7 +150,7 @@ public final class Directory {
         for (UUID id : asked) {
             JsonElement el = found.get(compact(id));
             if (el == null || !el.isJsonObject()) {
-                players.put(id, new Entry(false, false, null, null, now));
+                players.put(id, new Entry(false, false, null, null, null, null, null, now));
                 continue;
             }
             JsonObject o = el.getAsJsonObject();
@@ -145,7 +162,13 @@ public final class Directory {
             }
             JsonElement b = o.get("badge");
             String badge = b == null ? "vitra" : b.isJsonNull() ? null : b.getAsString();
-            players.put(id, new Entry(true, o.get("online").getAsBoolean(), badge, cape, now));
+            JsonElement h = o.get("hat");
+            String hat = h == null || h.isJsonNull() ? null : h.getAsString();
+            JsonElement w = o.get("wings");
+            String wings = w == null || w.isJsonNull() ? null : w.getAsString();
+            JsonElement au = o.get("aura");
+            String aura = au == null || au.isJsonNull() ? null : au.getAsString();
+            players.put(id, new Entry(true, o.get("online").getAsBoolean(), badge, cape, hat, wings, aura, now));
         }
     }
 

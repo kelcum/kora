@@ -144,6 +144,8 @@ pub fn run() {
             cosmetics::cosmetics_supported,
             cosmetics::cosmetics_status,
             cosmetics::set_vitra_cape,
+            cosmetics::vitra_look,
+            cosmetics::set_vitra_look,
             cosmetics::delete_vitra_data,
             modrinth::modrinth_search,
             modrinth::modrinth_project,
@@ -183,7 +185,7 @@ pub fn run() {
             system::clear_cache,
         ])
         .build(tauri::generate_context!())
-        .expect("error while running Vitra")
+        .expect("error while running KØRA")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 if let Some(state) = app.try_state::<Arc<AppState>>() {

@@ -183,7 +183,7 @@ pub fn save_settings(state: State<'_, Arc<AppState>>, settings: Settings) -> Res
     if let Some(dir) = settings.game_data_dir.as_ref().filter(|d| !d.trim().is_empty()) {
         let probe = std::path::Path::new(dir).join(".vitra-write-test");
         std::fs::create_dir_all(dir).and_then(|_| std::fs::write(&probe, b"ok")).map_err(|e| {
-            crate::error::Error::Msg(format!("Vitra can't write to that folder: {e}"))
+            crate::error::Error::Msg(format!("KØRA can't write to that folder: {e}"))
         })?;
         let _ = std::fs::remove_file(probe);
     }

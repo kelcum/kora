@@ -126,9 +126,9 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
       forgetAccountData();
       await refresh();
       if (choice.kind === "upload") setUpload(null);
-      toast.success(choice.kind === "none" ? "Vitra cape off" : "Vitra cape on", "Players on Vitra see it within a minute. Rejoin a world to see it yourself.");
+      toast.success(choice.kind === "none" ? "KØRA cape off" : "KØRA cape on", "Players on KØRA see it within a minute. Rejoin a world to see it yourself.");
     } catch (e) {
-      toast.error("Couldn't change your Vitra cape", errorMessage(e));
+      toast.error("Couldn't change your KØRA cape", errorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -138,7 +138,7 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
     <div className="glass panel">
       <div className="panel-head">
         <Sparkles />
-        <h2>Vitra cape</h2>
+        <h2>KØRA cape</h2>
         <span className="chip chip--accent">Free</span>
         <span className="spacer" />
         <Button size="sm" icon={<ImagePlus />} loading={preparing} onClick={() => fileRef.current?.click()}>
@@ -153,11 +153,11 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
         />
       </div>
       <p className="t-faint" style={{ margin: "0 0 12px", fontSize: 12.5, lineHeight: 1.55 }}>
-        Animated capes included. Everyone playing on Vitra sees yours, and a Vitra badge next to your name.
+        Animated capes included. Everyone playing on KØRA sees yours, and a KØRA badge next to your name.
       </p>
 
       {error ? (
-        <Notice tone="warning">Couldn't reach Vitra's cape server: {error}</Notice>
+        <Notice tone="warning">Couldn't reach KØRA's cape server: {error}</Notice>
       ) : !status ? (
         <div className="cape-row">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -201,7 +201,7 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
                   ? status.presets.find((p) => p.slug === choice.slug)?.name
                   : choice.kind === "current"
                     ? "Your own cape"
-                    : "No Vitra cape"}
+                    : "No KØRA cape"}
             </span>
             <Button
               size="sm"
@@ -229,7 +229,7 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
                   </>
                 ) : (
                   <>
-                    Vitra capes show in <b>Fabric 26.3</b> instances. {instance.name} is{" "}
+                    KØRA capes show in <b>Fabric 26.3</b> instances. {instance.name} is{" "}
                     {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}.
                   </>
                 )}

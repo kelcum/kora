@@ -282,7 +282,7 @@ pub fn open_path(state: State<'_, Arc<AppState>>, path: String) -> Result<()> {
         bail!("That folder doesn't exist anymore.");
     }
     if !is_managed_path(&state, &p) {
-        bail!("Vitra only opens its own folders.");
+        bail!("KØRA only opens its own folders.");
     }
     state
         .app

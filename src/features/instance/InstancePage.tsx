@@ -194,7 +194,7 @@ function ExportDialog({ instance, open, onClose }: { instance: InstanceView; ope
       onClose={onClose}
       icon={<FileDown />}
       title="Export as Modrinth modpack"
-      description="Creates a .mrpack file anyone can import into Vitra, Prism Launcher or the Modrinth App."
+      description="Creates a .mrpack file anyone can import into KØRA, Prism Launcher or the Modrinth App."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

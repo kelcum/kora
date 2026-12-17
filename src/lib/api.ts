@@ -73,6 +73,8 @@ export const api = {
   cosmeticsStatus: () => invoke<T.CosmeticsStatus>("cosmetics_status"),
   setVitraCape: (args: { preset?: string; image?: string; frames?: number; delay?: number }) =>
     invoke<T.VitraCape | null>("set_vitra_cape", { preset: null, image: null, frames: null, delay: null, ...args }),
+  vitraLook: (kind: "hat" | "wings" | "aura") => invoke<string | null>("vitra_look", { kind }),
+  setVitraLook: (kind: "hat" | "wings" | "aura", id: string | null) => invoke<string | null>("set_vitra_look", { kind, id }),
 
   search: (params: {
     query: string;
