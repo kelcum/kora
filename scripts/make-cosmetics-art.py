@@ -1,4 +1,4 @@
-"""Draws Vitra's preset capes and the badge shown next to Vitra players' names.
+"""Draws KØRA's preset capes and the badge shown next to KØRA players' names.
 
     python scripts/make-cosmetics-art.py
 
@@ -13,6 +13,8 @@ import os
 import random
 
 from PIL import Image, ImageDraw, ImageFilter
+
+import saturn_spin
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "services", "vitra-api", "presets")
@@ -165,6 +167,36 @@ def nocturne(u, v, t):
     return c + (255,)
 
 
+random.seed(11)
+KORA_STARS = [(random.random(), random.random(), random.uniform(.5, 1.2), random.random()) for _ in range(26)]
+
+
+def kora(u, v, t):
+    T = t * 2 * math.pi
+    c = lerp((6, 5, 11), (34, 20, 58), v ** 1.3)
+    neb = math.exp(-((u - .5 - .18 * math.sin(v * 3 + T)) ** 2) / .05) * math.exp(-((v - .62) ** 2) / .06)
+    c = lerp(c, (120, 70, 140), neb * .45)
+    for sx, sy, s, ph in KORA_STARS:
+        d = ((u - sx) * 10) ** 2 + ((v - sy) * 16) ** 2
+        tw = .55 + .45 * math.sin(T * 2 + ph * 6.28)
+        if d < .09 * s * tw:
+            c = lerp(c, (246, 239, 228), .85 * tw)
+    dd = (u + v * .55) - (t * 2.4 - .6)
+    sheen = math.exp(-(dd * dd) / .008)
+    c = lerp(c, (243, 199, 157), sheen * .3)
+    rim = min(u, 1 - u) < .04 or min(v, 1 - v) < .028
+    if rim:
+        c = lerp(c, (243, 199, 157), .4)
+    return c + (255,)
+
+
+def with_frames(design, emblems, box):
+    def fn(u, v, t):
+        i = min(len(emblems) - 1, int(t * len(emblems)))
+        return with_emblem(design, emblems[i], box)(u, v, t)
+    return fn
+
+
 def with_emblem(design, emblem, box):
     """Draws an emblem image (RGBA, sized for the outer face) over a design."""
     ew, eh = emblem.size
@@ -308,14 +340,17 @@ def build(slug, title, design, scale, frames, delay, sort):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    cube = vitra_cube(64)
-    build("glass", "Vitra Glass", with_emblem(glass, cube, (.18, .28, .82, .68)), 4, 20, 90, 0)
+    spin = saturn_spin.frames(24, 64)
+    build("glass", "KØRA", with_frames(kora, spin, (.08, .22, .92, .74)), 4, 24, 100, 0)
     build("aurora", "Aurora", aurora, 3, 24, 110, 1)
     build("ember", "Ember", ember, 3, 24, 80, 2)
     build("sakura", "Sakura", sakura, 4, 24, 110, 3)
     build("nocturne", "Nocturne", with_emblem(nocturne, lyre(64), (.2, .3, .8, .68)), 4, 1, 1000, 4)
 
     os.makedirs(os.path.dirname(BADGE), exist_ok=True)
-    vitra_cube(32).save(BADGE)
-    owner_badge_sheet().save(BADGE.replace("badge.png", "badge_owner.png"))
+    saturn_spin.render(0.6, 32).save(BADGE)
+    owner = Image.new("RGBA", (OWNER_CELL[0] * 4, OWNER_CELL[1] * 4), (0, 0, 0, 0))
+    for i, f in enumerate(saturn_spin.frames(OWNER_FRAMES, 32)):
+        owner.paste(f, ((i % 4) * OWNER_CELL[0] + (OWNER_CELL[0] - 32) // 2, (i // 4) * OWNER_CELL[1]))
+    owner.save(BADGE.replace("badge.png", "badge_owner.png"))
     print("badges", os.path.dirname(BADGE))
