@@ -1,0 +1,4 @@
+{
+  "net/minecraft/client/resources/PlayerSkin": null,
+  "net/minecraft/resources/ResourceLocation.tryBuild": "fromNamespaceAndPath"
+}

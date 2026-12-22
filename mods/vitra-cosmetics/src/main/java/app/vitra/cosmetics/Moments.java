@@ -1,9 +1,6 @@
 package app.vitra.cosmetics;
 
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -42,8 +39,8 @@ public final class Moments {
     private static final int BURST = 3;
 
     private static ClientAdvancements tracked;
-    private static final Map<Identifier, Boolean> done = new HashMap<>();
-    private static final Map<Identifier, Set<String>> criteria = new HashMap<>();
+    private static final Map<String, Boolean> done = new HashMap<>();
+    private static final Map<String, Set<String>> criteria = new HashMap<>();
     private static final Set<String> sighted = new HashSet<>();
     private static String lastPlace = "";
 
@@ -99,26 +96,25 @@ public final class Moments {
 
     private static void checkAdvancements(ClientAdvancements advancements, LocalPlayer player, ClientLevel level) {
         List<JsonObject> found = new ArrayList<>();
-        for (Map.Entry<AdvancementHolder, AdvancementProgress> e : advancements.progress().entrySet()) {
-            Identifier id = e.getKey().id();
-            AdvancementProgress progress = e.getValue();
-            boolean now = progress.isDone();
+        for (Goals.Goal goal : Goals.of(advancements)) {
+            String id = goal.id();
+            boolean now = goal.progress().isDone();
             Boolean before = done.put(id, now);
-            DisplayInfo display = e.getKey().value().display().orElse(null);
-            if (before != null && !before && now && (display != null || DEBUG)) {
+            Goals.Card card = goal.card();
+            if (before != null && !before && now && (card != null || DEBUG)) {
                 JsonObject o = new JsonObject();
                 o.addProperty("kind", "advancement");
-                o.addProperty("id", id.toString());
-                if (display != null) {
-                    o.addProperty("frame", display.type().getSerializedName());
-                    o.addProperty("title", display.title().getString());
-                    o.addProperty("description", display.description().getString());
+                o.addProperty("id", id);
+                if (card != null) {
+                    o.addProperty("frame", card.frame());
+                    o.addProperty("title", card.title().getString());
+                    o.addProperty("description", card.description().getString());
                 }
                 found.add(o);
             }
-            if (BIOME_LISTS.contains(id.toString())) {
+            if (BIOME_LISTS.contains(id)) {
                 Set<String> finished = new HashSet<>();
-                progress.getCompletedCriteria().forEach(finished::add);
+                goal.progress().getCompletedCriteria().forEach(finished::add);
                 Set<String> earlier = criteria.put(id, finished);
                 if (earlier == null) continue;
                 for (String biome : finished) {
@@ -183,6 +179,6 @@ public final class Moments {
         if (mc.getSingleplayerServer() != null) return "world";
         ServerData server = mc.getCurrentServer();
         if (server == null) return "world";
-        return server.isRealm() ? "realms" : "server " + server.ip;
+        return Players.realm(server) ? "realms" : "server " + server.ip;
     }
 }

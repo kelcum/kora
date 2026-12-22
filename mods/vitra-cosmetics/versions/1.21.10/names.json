@@ -1,0 +1,8 @@
+{
+  "net/minecraft/resources/ResourceLocation": "net/minecraft/resources/Identifier",
+  "net/minecraft/resources/ResourceKey.location": "identifier",
+  "net/minecraft/client/model/PlayerModel": "net/minecraft/client/model/player/PlayerModel",
+  "net/minecraft/client/renderer/RenderType": "net/minecraft/client/renderer/rendertype/RenderTypes",
+  "net/minecraft/world/entity/animal/MushroomCow": "net/minecraft/world/entity/animal/cow/MushroomCow",
+  "net/minecraft/world/entity/animal/Panda": "net/minecraft/world/entity/animal/panda/Panda"
+}

@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/Button";
 import { Notice, Skeleton } from "../../components/ui/Feedback";
 import { api, errorMessage } from "../../lib/api";
 import { forgetAccountData } from "../../lib/cache";
+import { COSMETICS_VERSIONS } from "../../lib/format";
 import { toast, useActiveAccount, useSelectedInstance, useSettings } from "../../lib/store";
 import type { CosmeticsStatus, VitraCape } from "../../lib/types";
 import { loadVitraCape, prepareCape, type AnimatedCape, type PreparedCape } from "./vitraCape";
@@ -229,7 +230,7 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
                   </>
                 ) : (
                   <>
-                    KØRA capes show in <b>Fabric 26.3</b> instances. {instance.name} is{" "}
+                    KØRA capes show in <b>Fabric</b> {COSMETICS_VERSIONS}. {instance.name} is{" "}
                     {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}.
                   </>
                 )}

@@ -26,7 +26,7 @@ import { Notice, Skeleton } from "../../components/ui/Feedback";
 import { ConfirmDialog } from "../../components/ui/Overlay";
 import { api, errorMessage } from "../../lib/api";
 import { ACCENTS, AUTO_ACCENT, resolvedAccent } from "../../lib/appearance";
-import { cx, formatMb, LOADER_LABEL } from "../../lib/format";
+import { COSMETICS_VERSIONS, cx, formatMb, LOADER_LABEL } from "../../lib/format";
 import { forgetAccountData } from "../../lib/cache";
 import { toast, useAccounts, useActiveAccount, useDialogs, useInstances, useSettings } from "../../lib/store";
 import type { Background, GameVersion, JavaInstall, Loader, Settings, StorageInfo } from "../../lib/types";
@@ -251,9 +251,9 @@ function Launcher({ s, update }: SectionProps) {
         label="KØRA badges and capes"
         description={
           <>
-            In Fabric 26.3 instances, shows the KØRA badge next to players using KØRA and everyone's KØRA capes, and
-            yours to them. Uses KØRA's server, api.xan.gripe: it gets your player name and UUID, and while you play,
-            that you're on KØRA and the UUIDs of players around you.{" "}
+            In Fabric instances ({COSMETICS_VERSIONS}), shows the KØRA badge next to players using KØRA and everyone's
+            KØRA capes, hats, wings and auras, and yours to them. Uses KØRA's server, api.xan.gripe: it gets your player
+            name and UUID, and while you play, that you're on KØRA and the UUIDs of players around you.{" "}
             <a
               href="https://xan.gripe/kora/privacy/"
               onClick={(e) => {
@@ -280,11 +280,11 @@ function Launcher({ s, update }: SectionProps) {
       </Field>
       <Field
         label="Memories"
-        description="Keeps a picture of big moments while you play, like your first diamonds or beating the Ender Dragon, in every version and modpack. In Fabric 26.3 instances also where it happened, first visits to rare biomes and rare mobs you spot (KØRA adds its mod for this, which stays offline when badges and capes are off). Pictures stay on this PC."
+        description="Keeps a picture of big moments while you play, like your first diamonds or beating the Ender Dragon, in every version and modpack. In Fabric instances that support KØRA capes, also where it happened, first visits to rare biomes and rare mobs you spot (KØRA adds its mod for this, which stays offline when badges and capes are off). Pictures stay on this PC."
       >
         <Toggle checked={s.memories} onChange={(v) => update({ memories: v })} />
       </Field>
-      <Field label="Every advancement" description="Also keeps the smaller advancements (and in Fabric 26.3, every first biome), not just milestones and challenges.">
+      <Field label="Every advancement" description="Also keeps the smaller advancements (and every first biome, in Fabric instances that support KØRA capes), not just milestones and challenges.">
         <Toggle checked={s.memoriesEveryAdvancement} onChange={(v) => update({ memoriesEveryAdvancement: v })} disabled={!s.memories} />
       </Field>
       <Field
@@ -760,7 +760,7 @@ function VitraDataField() {
         danger
         icon={<Trash2 />}
         title="Delete your KØRA cosmetics data?"
-        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape and uploaded capes. If badges and capes stay on, a new record is made the next time you play a Fabric 26.3 instance, without a cape.`}
+        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape and uploaded capes. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape.`}
         confirmLabel="Delete"
         busy={busy}
         onClose={() => setConfirming(false)}

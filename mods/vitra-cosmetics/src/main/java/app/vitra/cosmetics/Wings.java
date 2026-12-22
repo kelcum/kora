@@ -3,12 +3,8 @@ package app.vitra.cosmetics;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -51,35 +47,35 @@ public final class Wings {
             return w;
         } catch (Exception e) {
             failed.add(id);
-            VitraCosmetics.LOG.warn("Couldn't load wings {}", id, e);
+            Hats.logFailure("wings", id, e);
             return null;
         }
     }
 
-    public static Pose motion(AvatarRenderState s, Loaded wings) {
+    public static Pose motion(Body s, Loaded wings) {
         long frame = Clock.now();
         if (frame - lastSweep > FORGET_NS / 2) {
             lastSweep = frame;
             Iterator<Motion> it = motions.values().iterator();
             while (it.hasNext()) if (frame - it.next().lastFrame > FORGET_NS) it.remove();
         }
-        return motions.computeIfAbsent(s.id, k -> new Motion()).step(frame, s, wings.effect());
+        return motions.computeIfAbsent(s.id(), k -> new Motion()).step(frame, s, wings.effect());
     }
 
-    public static final class WingModel extends Model<Pose> {
+    public static final class WingModel extends LookModel<Pose> {
         private record Joint(ModelPart part, float rx, float ry, float rz, int side, boolean tip) {}
 
         private final List<Joint> joints = new ArrayList<>();
 
         WingModel(ModelPart root, JsonObject def, boolean glow) {
-            super(root, glow ? RenderTypes::entityTranslucentEmissive : RenderTypes::entityCutout);
+            super(root, glow);
             collect(root.getChild(def.get("name").getAsString()), def);
         }
 
         private void collect(ModelPart part, JsonObject def) {
             String name = def.get("name").getAsString();
             int side = name.startsWith("left") ? 1 : name.startsWith("right") ? -1 : 0;
-            joints.add(new Joint(part, part.getInitialPose().xRot(), part.getInitialPose().yRot(), part.getInitialPose().zRot(), side, name.endsWith("_tip")));
+            joints.add(new Joint(part, part.xRot, part.yRot, part.zRot, side, name.endsWith("_tip")));
             for (JsonElement e : def.getAsJsonArray("children")) {
                 JsonObject child = e.getAsJsonObject();
                 collect(part.getChild(child.get("name").getAsString()), child);
@@ -118,13 +114,13 @@ public final class Wings {
         private boolean seen;
         private float open, vo, air, phase, time, pitch, vp, emit;
 
-        Pose step(long frame, AvatarRenderState s, String effect) {
+        Pose step(long frame, Body s, String effect) {
             if (Clock.sameFrame(frame, lastFrame)) return pose;
             float dt = seen ? clamp((frame - lastFrame) / 1e9f, 0f, 0.05f) : 0f;
             lastFrame = frame;
             float speed = 0, vy = 0;
             if (seen && dt > 0) {
-                double dx = s.x - px, dy = s.y - py, dz = s.z - pz;
+                double dx = s.x() - px, dy = s.y() - py, dz = s.z() - pz;
                 if (dx * dx + dy * dy + dz * dz < 100) {
                     speed = (float) (Math.sqrt(dx * dx + dz * dz) / dt);
                     vy = (float) (dy / dt);
@@ -133,15 +129,15 @@ public final class Wings {
                 vo = 6f;
             }
             seen = true;
-            px = s.x;
-            py = s.y;
-            pz = s.z;
+            px = s.x();
+            py = s.y();
+            pz = s.z();
             time += dt;
 
-            boolean airborne = s.isFallFlying || Math.abs(vy) > 1.5f;
+            boolean airborne = s.gliding() || Math.abs(vy) > 1.5f;
             float airTarget = airborne ? 1f : 0f;
             air += (airTarget - air) * Math.min(1f, dt * (airTarget > air ? 5f : 1.6f));
-            float openTarget = s.isCrouching ? 0f : clamp(lerp(0.3f + Math.min(0.3f, speed * 0.05f), 1f, air), 0f, 1f);
+            float openTarget = s.crouching() ? 0f : clamp(lerp(0.3f + Math.min(0.3f, speed * 0.05f), 1f, air), 0f, 1f);
             vo += ((openTarget - open) * 26f - vo * 8f) * dt;
             open = clamp(open + vo * dt, -0.1f, 1.15f);
 
@@ -162,7 +158,7 @@ public final class Wings {
                 air,
                 clamp(open, 0f, 1f));
 
-            if (dt > 0 && !effect.isEmpty() && !s.isInvisible && !Minecraft.getInstance().isPaused() && Auras.near(s)) {
+            if (dt > 0 && !effect.isEmpty() && !s.invisible() && !Minecraft.getInstance().isPaused() && Auras.near(s)) {
                 emit += dt * (4f + air * 10f + Math.min(3f, speed * 0.6f));
                 while (emit >= 1f) {
                     emit -= 1f;
@@ -173,7 +169,7 @@ public final class Wings {
         }
     }
 
-    private static void spawn(AvatarRenderState s, String effect, Pose pose) {
+    private static void spawn(Body s, String effect, Pose pose) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         int side = RANDOM.nextBoolean() ? 1 : -1;
@@ -183,44 +179,44 @@ public final class Wings {
         float lateral = side * (1.25f + r * (float) Math.cos(sweep));
         float back = 2.4f + r * (float) Math.sin(sweep);
         float down = 1.5f - 4f + RANDOM.nextFloat() * 15f * (1f - u * 0.35f) - r * (float) Math.sin(pose.raise);
-        float height = (s.isCrouching ? 19f : 24f) - down;
-        double body = Math.toRadians(s.bodyRot);
+        float height = (s.crouching() ? 19f : 24f) - down;
+        double body = Math.toRadians(s.bodyRot());
         double lx = Math.cos(body), lz = Math.sin(body);
         double bx = Math.sin(body), bz = -Math.cos(body);
-        double x = s.x + (lx * lateral + bx * back) * PX;
-        double y = s.y + height * PX;
-        double z = s.z + (lz * lateral + bz * back) * PX;
+        double x = s.x() + (lx * lateral + bx * back) * PX;
+        double y = s.y() + height * PX;
+        double z = s.z() + (lz * lateral + bz * back) * PX;
         double jx = (RANDOM.nextDouble() - 0.5) * 0.02, jz = (RANDOM.nextDouble() - 0.5) * 0.02;
         ParticleOptions particle;
         double vy;
         switch (effect) {
             case "feathers" -> {
                 float roll = RANDOM.nextFloat();
-                particle = roll < 0.55f ? ParticleTypes.WHITE_ASH : roll < 0.8f ? new DustParticleOptions(0xFFE7A6, 1.12f) : ParticleTypes.END_ROD;
+                particle = roll < 0.55f ? ParticleTypes.WHITE_ASH : roll < 0.8f ? Sparks.dust(0xFFE7A6, 1.12f) : ParticleTypes.END_ROD;
                 vy = particle == ParticleTypes.END_ROD ? -0.008 : -0.02;
                 jx *= 0.4;
                 jz *= 0.4;
             }
             case "embers" -> {
                 float roll = RANDOM.nextFloat();
-                particle = roll < 0.5f ? ParticleTypes.SMALL_FLAME : roll < 0.8f ? new DustParticleOptions(0xFF5A1F, 1.28f) : ParticleTypes.SMOKE;
+                particle = roll < 0.5f ? ParticleTypes.SMALL_FLAME : roll < 0.8f ? Sparks.dust(0xFF5A1F, 1.28f) : ParticleTypes.SMOKE;
                 vy = 0.025;
             }
             case "shimmer" -> {
                 float roll = RANDOM.nextFloat();
-                particle = roll < 0.2f ? ParticleTypes.END_ROD : new DustParticleOptions(roll < 0.75f ? 0x4FB6FF : 0x9DE8FF, 1.2f);
+                particle = roll < 0.2f ? ParticleTypes.END_ROD : Sparks.dust(roll < 0.75f ? 0x4FB6FF : 0x9DE8FF, 1.2f);
                 vy = -0.01;
             }
             case "glitter" -> {
                 int[] colors = {0xFF9AD8, 0xC7A2FF, 0x8FF4E2, 0xFFFFFF};
                 float roll = RANDOM.nextFloat();
-                particle = roll < 0.12f ? ParticleTypes.END_ROD : new DustParticleOptions(colors[RANDOM.nextInt(colors.length)], 0.96f);
+                particle = roll < 0.12f ? ParticleTypes.END_ROD : Sparks.dust(colors[RANDOM.nextInt(colors.length)], 0.96f);
                 vy = particle == ParticleTypes.END_ROD ? -0.006 : -0.012;
             }
             default -> {
                 return;
             }
         }
-        level.addParticle(particle, true, true, x, y, z, jx, vy, jz);
+        Sparks.add(level, particle, x, y, z, jx, vy, jz);
     }
 }

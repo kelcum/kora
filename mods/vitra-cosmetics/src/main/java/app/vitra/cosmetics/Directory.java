@@ -121,7 +121,7 @@ public final class Directory {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection != null) {
             for (PlayerInfo info : connection.getOnlinePlayers()) {
-                UUID id = info.getProfile().id();
+                UUID id = Players.id(info);
                 if (id.version() == 4 && !ids.contains(id)) ids.add(id);
             }
         }

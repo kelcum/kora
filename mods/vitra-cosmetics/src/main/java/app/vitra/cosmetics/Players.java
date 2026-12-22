@@ -1,0 +1,18 @@
+package app.vitra.cosmetics;
+
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.multiplayer.ServerData;
+
+import java.util.UUID;
+
+public final class Players {
+    private Players() {}
+
+    public static UUID id(PlayerInfo info) {
+        return info.getProfile().id();
+    }
+
+    public static boolean realm(ServerData server) {
+        return server.isRealm();
+    }
+}
