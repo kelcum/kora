@@ -709,6 +709,10 @@ button.chip[aria-pressed="true"] {
   border-color: rgb(var(--accent-rgb) / 0.3);
 }
 
+.modal:focus,
+.popover:focus {
+  outline: none;
+}
 .modal-scrim {
   position: fixed;
   inset: 0;

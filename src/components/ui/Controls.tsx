@@ -260,7 +260,7 @@ export function Select<T extends string>({
         </span>
         <ChevronDown />
       </button>
-      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width="anchor">
+      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width="anchor" takeFocus={false}>
         <div onKeyDown={onKey} style={{ minWidth: 200 }}>
           {searchable && (
             <div style={{ padding: "2px 2px 6px" }}>

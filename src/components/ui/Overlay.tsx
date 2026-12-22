@@ -3,15 +3,53 @@ import { X } from "lucide-react";
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../lib/format";
 import { IconButton } from "./Button";
+
+const FOCUSABLE = 'a[href], button, input, select, textarea, video[controls], [tabindex]';
+
+function focusables(root: HTMLElement | null) {
+  return [...(root?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter(
+    (el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.checkVisibility(),
+  );
+}
+
+function giveBackFocus(root: HTMLElement | null, target: HTMLElement | null) {
+  const active = document.activeElement;
+  if (active && active !== document.body && !root?.contains(active)) return;
+  if (target?.isConnected) target.focus({ preventScroll: true });
+}
+
+const layers: symbol[] = [];
+
+function useLayer(open: boolean, onKey: (e: KeyboardEvent) => void) {
+  const handler = useRef(onKey);
+  useLayoutEffect(() => {
+    handler.current = onKey;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const layer = Symbol();
+    layers.push(layer);
+    const listen = (e: KeyboardEvent) => {
+      if (!e.defaultPrevented && layers[layers.length - 1] === layer) handler.current(e);
+    };
+    window.addEventListener("keydown", listen);
+    return () => {
+      layers.splice(layers.indexOf(layer), 1);
+      window.removeEventListener("keydown", listen);
+    };
+  }, [open]);
+}
 
 interface ModalProps {
   open: boolean;
@@ -39,22 +77,36 @@ export function Modal({
   children,
 }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useLayer(open, (e) => {
+    if (e.key === "Escape" && dismissable) {
+      e.preventDefault();
+      onClose();
+    }
+    if (e.key !== "Tab") return;
+    const list = focusables(ref.current);
+    const active = document.activeElement;
+    const inside = ref.current?.contains(active) && active !== ref.current;
+    if (inside && active !== list[e.shiftKey ? 0 : list.length - 1]) return;
+    e.preventDefault();
+    (list[e.shiftKey ? list.length - 1 : 0] ?? ref.current)?.focus();
+  });
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && dismissable) onClose();
-    };
-    window.addEventListener("keydown", onKey);
+    const root = ref.current;
+    const before = document.activeElement as HTMLElement | null;
     const t = window.setTimeout(() => {
-      const el = ref.current?.querySelector<HTMLElement>("[data-autofocus], input, button:not([data-modal-close])");
-      el?.focus();
+      if (!root || root.contains(document.activeElement)) return;
+      const el = root.querySelector<HTMLElement>("[data-autofocus], input, button:not([data-modal-close])");
+      (el ?? root).focus();
     }, 60);
     return () => {
-      window.removeEventListener("keydown", onKey);
       window.clearTimeout(t);
+      giveBackFocus(root, before);
     };
-  }, [open, dismissable, onClose]);
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>
@@ -73,6 +125,8 @@ export function Modal({
             ref={ref}
             role="dialog"
             aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            tabIndex={-1}
             className={cx("modal glass", size !== "md" && `modal--${size}`)}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -83,7 +137,7 @@ export function Modal({
               <div className="modal-head">
                 {icon && <div className={cx("modal-icon", iconTone !== "accent" && `modal-icon--${iconTone}`)}>{icon}</div>}
                 <div className="grow">
-                  {title && <h2>{title}</h2>}
+                  {title && <h2 id={titleId}>{title}</h2>}
                   {description && <p>{description}</p>}
                 </div>
                 {dismissable && (
@@ -110,10 +164,11 @@ interface PopoverProps {
   align?: "start" | "end";
   width?: number | "anchor";
   className?: string;
+  takeFocus?: boolean;
   children: ReactNode;
 }
 
-export function Popover({ anchor, open, onClose, align = "start", width, className, children }: PopoverProps) {
+export function Popover({ anchor, open, onClose, align = "start", width, className, takeFocus = true, children }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; width?: number; maxHeight: number; up: boolean } | null>(null);
 
@@ -137,6 +192,32 @@ export function Popover({ anchor, open, onClose, align = "start", width, classNa
     if (open) place();
   }, [open, place]);
 
+  useLayer(open, (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      onClose();
+    }
+    const active = document.activeElement;
+    const inside = ref.current?.contains(active);
+    if (e.key === "ArrowDown" && takeFocus && !inside) {
+      e.preventDefault();
+      focusables(ref.current)[0]?.focus();
+    }
+    if (e.key !== "Tab") return;
+    if (!inside) return onClose();
+    const list = focusables(ref.current);
+    if (takeFocus && active !== ref.current && active !== list[e.shiftKey ? 0 : list.length - 1]) return;
+    e.preventDefault();
+    onClose();
+  });
+
+  const shown = open && !!pos;
+  useEffect(() => {
+    if (!shown) return;
+    if (takeFocus && anchor.current?.matches(":focus-visible")) focusables(ref.current)[0]?.focus({ preventScroll: true });
+    return () => giveBackFocus(ref.current, anchor.current);
+  }, [shown, anchor, takeFocus]);
+
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
@@ -144,13 +225,10 @@ export function Popover({ anchor, open, onClose, align = "start", width, classNa
       if (ref.current?.contains(t) || anchor.current?.contains(t)) return;
       onClose();
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("pointerdown", onDown, true);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("resize", place);
     return () => {
       window.removeEventListener("pointerdown", onDown, true);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", place);
     };
   }, [open, onClose, anchor, place]);
@@ -202,26 +280,51 @@ export function Menu({
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    ref.current?.setAttribute("aria-haspopup", "menu");
+    ref.current?.setAttribute("aria-expanded", String(open));
+  }, [open]);
+
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") return;
+    e.stopPropagation();
+    if (e.key === "Tab") {
+      e.preventDefault();
+      setOpen(false);
+      return;
+    }
+    const list = focusables(e.currentTarget);
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    list.at(to >= list.length ? 0 : to)?.focus();
+  };
+
   return (
     <>
       {trigger({ ref, onClick: () => setOpen((o) => !o), open })}
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} align={align} width={210}>
-        {items.map((item, i) => (
-          <div key={i}>
-            {item.separatorBefore && <div className="menu-sep" />}
-            <button
-              className={cx("menu-item", item.danger && "menu-item--danger")}
-              disabled={item.disabled}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-              }}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          </div>
-        ))}
+        <div role="menu" onKeyDown={onKeyDown}>
+          {items.map((item, i) => (
+            <div key={i} role="none">
+              {item.separatorBefore && <div className="menu-sep" role="separator" />}
+              <button
+                role="menuitem"
+                className={cx("menu-item", item.danger && "menu-item--danger")}
+                disabled={item.disabled}
+                onClick={() => {
+                  setOpen(false);
+                  item.onSelect();
+                }}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            </div>
+          ))}
+        </div>
       </Popover>
     </>
   );
