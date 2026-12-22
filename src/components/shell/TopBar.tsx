@@ -18,12 +18,13 @@ import {
   Settings,
   Shirt,
   Square,
+  Users,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, errorMessage } from "../../lib/api";
 import { cx, formatBytes, formatEta } from "../../lib/format";
-import { toast, useAccounts, useActiveAccount, useDialogs, useNav, useSettings, useTasks, type Page } from "../../lib/store";
+import { toast, useAccounts, useActiveAccount, useDialogs, useFriends, useNav, useSettings, useTasks, type Page } from "../../lib/store";
 import { useUpdate } from "../../lib/updater";
 import { Logo } from "../art/Logo";
 import { PlayerHead } from "../art/PlayerHead";
@@ -37,6 +38,7 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; match?: Page[] }[
   { page: "memories", label: "Memories", icon: <Images /> },
   { page: "discover", label: "Discover", icon: <Compass /> },
   { page: "servers", label: "Servers", icon: <Server /> },
+  { page: "friends", label: "Friends", icon: <Users /> },
   { page: "skins", label: "Skins", icon: <Shirt /> },
   { page: "performance", label: "Performance", icon: <Gauge /> },
 ];
@@ -66,6 +68,7 @@ export function TopBar() {
 function MainNav() {
   const page = useNav((s) => s.page);
   const navigate = useNav((s) => s.navigate);
+  const requests = useFriends((s) => s.view?.incoming.length ?? 0);
   return (
     <nav className="topnav glass" aria-label="Main">
       {NAV.map((n) => {
@@ -75,6 +78,11 @@ function MainNav() {
             {active && <motion.span layoutId="topnav-bubble" className="topnav-bubble" transition={{ type: "spring", stiffness: 520, damping: 40, mass: 0.9 }} />}
             {n.icon}
             <span className="topnav-label">{n.label}</span>
+            {n.page === "friends" && requests > 0 && (
+              <span className="topnav-badge t-num" aria-label={`${requests} friend request${requests === 1 ? "" : "s"}`}>
+                {requests > 99 ? "99+" : requests}
+              </span>
+            )}
           </button>
         );
       })}

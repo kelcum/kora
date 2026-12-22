@@ -140,15 +140,53 @@
 .topnav-item[data-tip]::after {
   display: none;
 }
-@media (max-width: 1260px) {
+.topnav-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+@media (max-width: 1400px) {
+  .topnav-item {
+    padding: 0 11px;
+  }
+}
+@media (max-width: 1300px) {
   .topnav-item:not([aria-current="page"]) .topnav-label {
     display: none;
   }
   .topnav-item:not([aria-current="page"]) {
-    padding: 0 13px;
+    padding: 0 12px;
   }
   .topnav-item:not([aria-current="page"])[data-tip]::after {
     display: block;
+  }
+  .topnav-item:not([aria-current="page"]) .topnav-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+  }
+}
+@media (max-width: 1500px) {
+  .topbar:has(.update-pill) .topnav-item:not([aria-current="page"]) .topnav-label {
+    display: none;
+  }
+  .topbar:has(.update-pill) .topnav-item:not([aria-current="page"]) {
+    padding: 0 12px;
+  }
+  .topbar:has(.update-pill) .topnav-item:not([aria-current="page"])[data-tip]::after {
+    display: block;
+  }
+  .topbar:has(.update-pill) .topnav-item:not([aria-current="page"]) .topnav-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
   }
 }
 
@@ -427,6 +465,7 @@
 }
 .toast-title {
   font-weight: 620;
+  overflow-wrap: anywhere;
 }
 .toast-action {
   margin-top: 8px;

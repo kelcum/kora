@@ -1,5 +1,17 @@
 import { useEffect, useRef } from "react";
 
+function hasHat(img: HTMLImageElement) {
+  if (img.height !== 32) return true;
+  const ctx = Object.assign(document.createElement("canvas"), { width: 32, height: 32 }).getContext("2d", { willReadFrequently: true });
+  if (!ctx) return true;
+  try {
+    ctx.drawImage(img, 32, 0, 32, 32, 0, 0, 32, 32);
+    return ctx.getImageData(0, 0, 32, 32).data.some((v, i) => i % 4 === 3 && v < 128);
+  } catch {
+    return true;
+  }
+}
+
 export function PlayerHead({ src, size = 28, radius = 7 }: { src?: string | null; size?: number; radius?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -24,7 +36,7 @@ export function PlayerHead({ src, size = 28, radius = 7 }: { src?: string | null
     img.onload = () => {
       ctx.clearRect(0, 0, 8, 8);
       ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 8, 8);
-      ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8);
+      if (hasHat(img)) ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8);
     };
     img.src = src;
   }, [src]);

@@ -741,6 +741,10 @@ button.chip[aria-pressed="true"] {
   gap: 14px;
   padding: 22px 22px 8px;
 }
+.modal-head,
+.modal-body > p {
+  overflow-wrap: anywhere;
+}
 .modal-head h2 {
   margin: 0;
   font-size: var(--fs-xl);

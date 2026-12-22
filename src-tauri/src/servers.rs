@@ -116,7 +116,7 @@ pub(crate) fn name_for(state: &AppState, address: &str) -> Option<String> {
         .map(|e| e.name)
 }
 
-fn split_address(address: &str) -> Result<(String, Option<u16>)> {
+pub(crate) fn split_address(address: &str) -> Result<(String, Option<u16>)> {
     let a = address.trim();
     if a.is_empty() {
         bail!("Enter a server address, like play.example.com");
@@ -263,7 +263,7 @@ fn resolver() -> Option<&'static hickory_resolver::TokioResolver> {
         .as_ref()
 }
 
-async fn resolve(host: &str, port: Option<u16>) -> (String, u16) {
+pub(crate) async fn resolve(host: &str, port: Option<u16>) -> (String, u16) {
     if let Some(p) = port {
         return (host.to_string(), p);
     }

@@ -120,3 +120,40 @@ CREATE TABLE IF NOT EXISTS role_badges (
   updated    INTEGER NOT NULL,
   updated_by TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS friends (
+  requester TEXT NOT NULL,
+  target    TEXT NOT NULL,
+  status    TEXT NOT NULL DEFAULT 'pending',
+  created   INTEGER NOT NULL,
+  accepted  INTEGER,
+  PRIMARY KEY (requester, target)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS friends_pair ON friends (MIN(requester, target), MAX(requester, target));
+CREATE INDEX IF NOT EXISTS friends_target ON friends (target, status);
+
+CREATE TABLE IF NOT EXISTS friend_blocks (
+  uuid    TEXT NOT NULL,
+  blocked TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY (uuid, blocked)
+);
+
+CREATE INDEX IF NOT EXISTS friend_blocks_blocked ON friend_blocks (blocked);
+
+CREATE TABLE IF NOT EXISTS friend_sends (
+  uuid  TEXT PRIMARY KEY,
+  since INTEGER NOT NULL,
+  sent  INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS presence (
+  uuid    TEXT PRIMARY KEY,
+  state   TEXT NOT NULL,
+  server  TEXT,
+  version TEXT,
+  loader  TEXT,
+  since   INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);

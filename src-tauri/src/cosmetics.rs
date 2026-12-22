@@ -50,6 +50,22 @@ pub struct CosmeticsStatus {
 
 static GAME_TOKEN: Mutex<Option<(String, String, i64)>> = Mutex::new(None);
 
+pub(crate) fn api() -> String {
+    if cfg!(debug_assertions) && let Ok(url) = std::env::var("KORA_API") {
+        return url;
+    }
+    API.to_string()
+}
+
+pub(crate) fn cached_token(uuid: &str) -> Option<String> {
+    let (owner, token, expires) = GAME_TOKEN.lock().unwrap().clone()?;
+    (owner.replace('-', "") == uuid && expires - util::now_millis() > TOKEN_MARGIN_MS).then_some(token)
+}
+
+pub(crate) fn forget_token() {
+    *GAME_TOKEN.lock().unwrap() = None;
+}
+
 async fn api_error(resp: reqwest::Response) -> Error {
     let status = resp.status();
     let msg = resp.json::<Value>().await.ok().and_then(|v| v["error"].as_str().map(String::from));
@@ -104,7 +120,7 @@ fn mod_jar(state: &AppState, game_version: &str) -> Option<PathBuf> {
     state.app.path().resolve(name, BaseDirectory::Resource).ok().filter(|p| p.is_file())
 }
 
-async fn game_token(state: &AppState, identity: &Identity) -> Result<String> {
+pub(crate) async fn game_token(state: &AppState, identity: &Identity) -> Result<String> {
     if let Some((uuid, token, expires)) = GAME_TOKEN.lock().unwrap().clone() {
         if uuid == identity.uuid && expires - util::now_millis() > TOKEN_MARGIN_MS {
             return Ok(token);
@@ -113,7 +129,7 @@ async fn game_token(state: &AppState, identity: &Identity) -> Result<String> {
     let proof = proof(state, &identity.uuid, &identity.token, "auth").await?;
     let resp = state
         .http
-        .post(format!("{API}/v1/auth"))
+        .post(format!("{}/v1/auth", api()))
         .json(&json!({ "name": identity.name, "proof": proof }))
         .send()
         .await?;
@@ -156,7 +172,7 @@ pub fn cosmetics_supported(state: State<'_, Arc<AppState>>, loader: String, game
 #[tauri::command]
 pub async fn cosmetics_status(state: State<'_, Arc<AppState>>) -> Result<CosmeticsStatus> {
     let presets = async {
-        let resp = state.http.get(format!("{API}/v1/presets")).send().await?;
+        let resp = state.http.get(format!("{}/v1/presets", api())).send().await?;
         if !resp.status().is_success() {
             return Err(api_error(resp).await);
         }
@@ -164,14 +180,14 @@ pub async fn cosmetics_status(state: State<'_, Arc<AppState>>) -> Result<Cosmeti
     };
     let cape = async {
         let account = auth::active_account(&state)?;
-        let resp = state.http.get(format!("{API}/v1/players/{}", account.uuid.replace('-', ""))).send().await.ok()?;
+        let resp = state.http.get(format!("{}/v1/players/{}", api(), account.uuid.replace('-', ""))).send().await.ok()?;
         if !resp.status().is_success() {
             return None;
         }
         serde_json::from_value::<Option<VitraCape>>(resp.json::<Value>().await.ok()?["cape"].take()).ok().flatten()
     };
     let stats = async {
-        match state.http.get(format!("{API}/v1/stats")).send().await {
+        match state.http.get(format!("{}/v1/stats", api())).send().await {
             Ok(r) if r.status().is_success() => r.json::<Value>().await.unwrap_or_default(),
             _ => Value::Null,
         }
@@ -186,14 +202,15 @@ pub async fn delete_vitra_data(state: State<'_, Arc<AppState>>) -> Result<()> {
     let proof = proof(&state, &account.uuid, &token, "delete").await?;
     let resp = state
         .http
-        .delete(format!("{API}/v1/me"))
+        .delete(format!("{}/v1/me", api()))
         .json(&json!({ "name": account.name, "proof": proof }))
         .send()
         .await?;
     if !resp.status().is_success() {
         return Err(api_error(resp).await);
     }
-    *GAME_TOKEN.lock().unwrap() = None;
+    forget_token();
+    crate::friends::forget(&state, &account.uuid).await;
     Ok(())
 }
 
@@ -229,7 +246,7 @@ pub async fn set_vitra_cape(
         }
     };
     body["proof"] = proof(&state, &account.uuid, &token, &purpose).await?;
-    let resp = state.http.put(format!("{API}/v1/me/cape")).json(&body).send().await?;
+    let resp = state.http.put(format!("{}/v1/me/cape", api())).json(&body).send().await?;
     if !resp.status().is_success() {
         return Err(api_error(resp).await);
     }
@@ -249,7 +266,7 @@ fn look_kind(kind: &str) -> Result<&'static str> {
 pub async fn vitra_look(state: State<'_, Arc<AppState>>, kind: String) -> Result<Option<String>> {
     let kind = look_kind(&kind)?;
     let Some(account) = auth::active_account(&state) else { return Ok(None) };
-    let resp = state.http.get(format!("{API}/v1/players/{}", account.uuid.replace('-', ""))).send().await?;
+    let resp = state.http.get(format!("{}/v1/players/{}", api(), account.uuid.replace('-', ""))).send().await?;
     if !resp.status().is_success() {
         return Err(api_error(resp).await);
     }
@@ -268,7 +285,7 @@ pub async fn set_vitra_look(state: State<'_, Arc<AppState>>, kind: String, id: O
     let proof = proof(&state, &account.uuid, &token, &purpose).await?;
     let mut body = json!({ "name": account.name, "proof": proof });
     body[kind] = json!(id);
-    let resp = state.http.put(format!("{API}/v1/me/{kind}")).json(&body).send().await?;
+    let resp = state.http.put(format!("{}/v1/me/{kind}", api())).json(&body).send().await?;
     if !resp.status().is_success() {
         return Err(api_error(resp).await);
     }

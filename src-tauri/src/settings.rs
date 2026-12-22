@@ -56,6 +56,8 @@ pub struct Settings {
     pub cosmetics: bool,
     pub discord_presence: bool,
     pub discord_show_server: bool,
+    pub friends_online: bool,
+    pub friends_show_server: bool,
     pub memories: bool,
     pub memories_every_advancement: bool,
     pub clips: bool,
@@ -98,6 +100,8 @@ impl Default for Settings {
             cosmetics: true,
             discord_presence: true,
             discord_show_server: true,
+            friends_online: true,
+            friends_show_server: true,
             memories: true,
             memories_every_advancement: false,
             clips: false,
@@ -207,5 +211,6 @@ pub fn reset_settings(state: State<'_, Arc<AppState>>) -> Result<Settings> {
         ..Settings::default()
     };
     state.replace_settings(fresh.clone())?;
+    state.presence.poke();
     Ok(fresh)
 }

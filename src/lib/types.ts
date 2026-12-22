@@ -27,6 +27,8 @@ export interface Settings {
   cosmetics: boolean;
   discordPresence: boolean;
   discordShowServer: boolean;
+  friendsOnline: boolean;
+  friendsShowServer: boolean;
   memories: boolean;
   memoriesEveryAdvancement: boolean;
   clips: boolean;
@@ -195,6 +197,53 @@ export interface Account {
   addedAt: number;
   skinUrl: string | null;
   skinVariant: string | null;
+}
+
+export interface FriendStatus {
+  state: "launcher" | "menu" | "world" | "server";
+  server: string | null;
+  serverName: string | null;
+  version: string | null;
+  loader: Loader | null;
+  since: number;
+}
+
+export interface Friend {
+  uuid: string;
+  name: string;
+  badge: string | null;
+  online: boolean;
+  status: FriendStatus | null;
+}
+
+export interface FriendPerson {
+  uuid: string;
+  name: string;
+  created: number;
+}
+
+export interface FriendsView {
+  me: string | null;
+  loaded: boolean;
+  problem: { kind: "offline" | "signIn" | "notOwned" | "error"; message: string } | null;
+  friends: Friend[];
+  incoming: FriendPerson[];
+  outgoing: FriendPerson[];
+  blocked: FriendPerson[];
+}
+
+export interface FriendNews {
+  kind: "request" | "accepted";
+  uuid: string;
+  name: string;
+}
+
+export interface JoinPlan {
+  name: string;
+  server: string;
+  serverName: string | null;
+  version: string | null;
+  instanceId: string | null;
 }
 
 export interface DeviceCodeInfo {

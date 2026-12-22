@@ -3,8 +3,8 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { create } from "zustand";
 import { api } from "./api";
 import { formatDuration } from "./format";
-import type { Account, GameExit, LogLine, Memory, Settings, TaskSnapshot } from "./types";
-import { toast, useAccounts, useDialogs, useInstances, useLogs, useNav, useSettings, useTasks, useToasts } from "./store";
+import type { Account, FriendNews, FriendsView, GameExit, LogLine, Memory, Settings, TaskSnapshot } from "./types";
+import { toast, useAccounts, useDialogs, useFriends, useInstances, useLogs, useNav, useSettings, useTasks, useToasts } from "./store";
 
 export const useContentVersion = create<{ v: number; bump: () => void }>((set) => ({
   v: 0,
@@ -116,6 +116,10 @@ export async function wireEvents() {
     toast.success(`Signed in as ${payload.name}`, payload.ownsGame ? undefined : "This account doesn't own Java Edition — you can play the demo.");
   });
 
+  await listen<{ view: FriendsView; news: FriendNews[] }>("friends://changed", ({ payload }) => {
+    useFriends.getState().set(payload.view);
+    tellFriendNews(payload.news);
+  });
   await listen<{ instanceId: string }>("content://changed", () => useContentVersion.getState().bump());
   await listen<Memory>("memory://added", ({ payload }) => {
     newMemories.set(payload.instanceId, [...(newMemories.get(payload.instanceId) ?? []), payload]);
@@ -125,8 +129,32 @@ export async function wireEvents() {
   await listen("instances://changed", () => useInstances.getState().refresh());
   await listen<Settings>("settings://changed", ({ payload }) => useSettings.getState().external(payload));
 
+  useFriends.getState().set(await api.friendsView());
   await refreshRunning();
   for (const t of await api.listTasks()) useTasks.getState().upsert(t);
+}
+
+function tellFriendNews(news: FriendNews[]) {
+  const asked = news.filter((n) => n.kind === "request");
+  const accepted = news.filter((n) => n.kind === "accepted");
+  const names = (list: FriendNews[]) => (list.length > 2 ? `${list[0].name} and ${list.length - 1} others` : list.map((n) => n.name).join(" and "));
+  const action = { label: "View", run: () => useNav.getState().navigate("friends") };
+  if (asked.length) {
+    useToasts.getState().push({
+      kind: "info",
+      title: asked.length === 1 ? "New friend request" : `${asked.length} new friend requests`,
+      body: `${names(asked)} ${asked.length === 1 ? "wants" : "want"} to be friends.`,
+      action,
+    });
+  }
+  if (accepted.length) {
+    useToasts.getState().push({
+      kind: "success",
+      title: `${names(accepted)} accepted your friend request`,
+      body: "You can see when they're on and join their server.",
+      action,
+    });
+  }
 }
 
 function doneTitle(t: TaskSnapshot): string {

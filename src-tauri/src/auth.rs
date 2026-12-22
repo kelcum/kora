@@ -339,6 +339,7 @@ async fn finish_login(state: &AppState, msa: MsaTokens) -> Result<Account> {
     accounts.push(account.clone());
     save_accounts(state, &accounts)?;
     state.update_settings(|s| s.active_account = Some(uuid))?;
+    state.presence.poke();
     Ok(account)
 }
 
@@ -488,6 +489,7 @@ pub fn set_active_account(state: State<'_, Arc<AppState>>, uuid: String) -> Resu
         bail!("Unknown account");
     }
     state.update_settings(|s| s.active_account = Some(uuid))?;
+    state.presence.poke();
     Ok(())
 }
 
@@ -506,6 +508,7 @@ pub fn remove_account(state: State<'_, Arc<AppState>>, uuid: String) -> Result<(
             s.active_account = next;
         }
     })?;
+    state.presence.poke();
     Ok(())
 }
 

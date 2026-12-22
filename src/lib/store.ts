@@ -3,6 +3,7 @@ import { api, errorMessage } from "./api";
 import { applyAppearance } from "./appearance";
 import type {
   Account,
+  FriendsView,
   GameExit,
   InstallPlan,
   InstanceView,
@@ -55,7 +56,7 @@ export const useSettings = create<SettingsStore>((set, get) => ({
   },
 }));
 
-export type Page = "home" | "library" | "instance" | "memories" | "discover" | "servers" | "skins" | "performance" | "settings";
+export type Page = "home" | "library" | "instance" | "memories" | "discover" | "servers" | "friends" | "skins" | "performance" | "settings";
 
 interface NavStore {
   page: Page;
@@ -149,6 +150,16 @@ export function useActiveAccount(): Account | null {
   return accounts.find((a) => a.uuid === active) ?? accounts[0] ?? null;
 }
 
+interface FriendStore {
+  view: FriendsView | null;
+  set: (view: FriendsView) => void;
+}
+
+export const useFriends = create<FriendStore>((set) => ({
+  view: null,
+  set: (view) => set({ view }),
+}));
+
 const MAX_LINES = 5000;
 
 interface LogStore {
@@ -230,5 +241,5 @@ export const useDialogs = create<DialogStore>((set) => ({
 }));
 
 if (import.meta.env.DEV) {
-  (window as unknown as Record<string, unknown>).__vitra = { useSettings, useNav, useInstances, useTasks, useDialogs };
+  (window as unknown as Record<string, unknown>).__vitra = { useSettings, useNav, useInstances, useTasks, useDialogs, useFriends };
 }

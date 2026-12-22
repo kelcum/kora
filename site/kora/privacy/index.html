@@ -29,11 +29,11 @@
 
 <main class="legal">
   <h1><span class="gradient-text">Privacy statement</span></h1>
-  <p class="updated">Last updated October 26, 2026</p>
+  <p class="updated">Last updated December 22, 2026</p>
 
   <div class="glass">
     <h2>The short version</h2>
-    <p>KØRA runs on your computer. It has no accounts of its own and no analytics, ads or telemetry. It talks to the services it needs to install and launch Minecraft, only when you use the feature that needs them, and to one server of its own, <code>api.xan.gripe</code>, which runs the KØRA badges and capes. That server, and the Discord status, can be turned off in Settings.</p>
+    <p>KØRA runs on your computer. It has no accounts of its own and no analytics, ads or telemetry. It talks to the services it needs to install and launch Minecraft, only when you use the feature that needs them, and to one server of its own, <code>api.xan.gripe</code>, which runs the KØRA badges and capes and your friends list. Badges and capes, what friends see and the Discord status can each be turned off in Settings.</p>
 
     <h2>What stays on your computer</h2>
     <ul>
@@ -42,8 +42,9 @@
       <li><strong>Settings, instances, worlds, mods, skins and your server list.</strong></li>
       <li><strong>Logs</strong>, for troubleshooting. Access tokens are removed from launch records before they're written.</li>
       <li><strong>Memories</strong>: the pictures, and if you turn on <em>Clips</em> the short videos, KØRA takes of the game window at big moments (when <em>Memories</em> is on, Settings → Launcher), with the world or server, the advancement, biome or mob, and in Fabric 26.3 where you stood. They are never uploaded; delete them on the Memories page.</li>
+      <li><strong>Friends</strong>: which friend requests KØRA already told you about, and your friends' faces so the list opens quickly.</li>
     </ul>
-    <p>Apart from what KØRA badges and capes need (below), none of this leaves your computer.</p>
+    <p>Apart from what KØRA badges, capes and friends need (below), none of this leaves your computer.</p>
 
     <h2>What is sent where</h2>
     <ul>
@@ -57,6 +58,9 @@
       <li><strong>xan.gripe</strong>, to check for a newer KØRA. Only a small version file is downloaded, and an update is only installed when you choose to.</li>
       <li><strong>KØRA badges and capes</strong> (<code>api.xan.gripe</code>, run by KØRA's developer). This is on unless you turn off <em>KØRA badges and capes</em> in Settings → Launcher. To prove the account is yours, KØRA sends your player name and UUID with the chat-signing key Mojang gives every account, never your token or password. While you play a Fabric 26.3 instance, the game tells it about once a minute that you're on KØRA, and asks which players in your tab list use KØRA, by their UUIDs; those UUIDs are only looked up, not stored. A cape you upload is stored there and shown to other players. The home screen also asks how many people use KØRA and how many are playing right now (just two numbers; nothing about you is sent).
         <br><br>What the server keeps about you: your UUID, your player name as KØRA sent it, when you last played on KØRA, your KØRA cape and the capes you uploaded. KØRA players in game can see whether you use KØRA and whether you're playing on it right now; anyone can see which KØRA cape a player wears. It stays until you delete it (see below).</li>
+      <li><strong>Friends</strong> (<code>api.xan.gripe</code> too). When you open the Friends page or add someone, KØRA proves the account is yours the same way as for badges and capes. The name you type goes to Mojang's public profile API to find the player, and KØRA's server gets their UUID. Your friends' faces come from Mojang. While KØRA is open it asks the server every few minutes, or more often once you have friends, whether you have new requests. If KØRA's server has no record of you yet, it only asks, by your UUID, whether there is one, and that isn't stored. If you turned off both <em>Show friends you're on</em> and <em>KØRA badges and capes</em>, it only asks while the Friends page is open.
+        <br><br>Once you have at least one friend, KØRA also tells the server about once a minute that you're on, and whether you're in the launcher, the main menu, singleplayer or on a server, with the Minecraft version, the mod loader and since when. If <em>Let friends join your server</em> is on, it includes that server's address. Local addresses, on your own computer or home network, are never sent, only that you're on a server. A server you reach by a public name or address is included, even if it runs at your home. Turn off <em>Show friends you're on</em> in Settings → Launcher and none of this is sent.
+        <br><br>Only players who accepted your request, or whose request you accepted, can see it. The server shows it for three minutes at most after the last update and keeps only the latest one, with no history: it's removed when you close KØRA, or within about a day if KØRA couldn't say goodbye. The server also keeps your friends list, the requests you sent and got with their dates, how many requests you sent that day, and the players you blocked. People you ask see your player name and UUID; someone you block isn't told. When you join a friend, your game connects to that server like any other, so whoever runs that server can see your IP address. KØRA itself never gives it to your friend.</li>
       <li><strong>Discord</strong>, when <em>Discord status</em> is on (Settings → Launcher) and the Discord app is running. KØRA tells the Discord app on your computer that you're using KØRA, which version, what you're playing and, if <em>Show the server you're on</em> is on, that server's name and player count. Discord shows this on your profile to the people who can see your activity, under Discord's own privacy settings. The player count comes from the same status request the Servers page sends.</li>
       <li><strong>Minecraft servers on the Servers page</strong>, which receive a standard status request, the same one the game's multiplayer screen sends, so KØRA can show player counts and ping.</li>
     </ul>
@@ -65,13 +69,14 @@
     <h2>What is never collected</h2>
     <ul>
       <li>Your Microsoft password.</li>
-      <li>Usage statistics, crash reports or device identifiers. The developer's server only gets the badge and cape data described above.</li>
+      <li>Usage statistics, crash reports or device identifiers. The developer's server only gets the badge, cape and friends data described above.</li>
       <li>Anything for advertising. KØRA has no ads and shares no data with advertisers.</li>
     </ul>
 
     <h2>Removing your data</h2>
     <p>Signing out in KØRA deletes that account's tokens from your computer. Uninstalling KØRA and deleting its data folder (<code>%APPDATA%\app.vitra.launcher</code>) removes everything else, along with your game folder if you moved it in Settings. You can also revoke KØRA's access to your Microsoft account at any time at <a href="https://account.live.com/consent/Manage">account.live.com/consent/Manage</a>.</p>
-    <p>To delete what KØRA's server keeps about you, open Settings → Launcher and choose <em>Delete</em> next to <em>Your KØRA cosmetics data</em>. Your record, your KØRA cape and the capes you uploaded are removed at once; a deleted cape image can stay in caches for up to a day.</p>
+    <p>Removing a friend deletes the friendship for both of you, and declining or canceling a request deletes the request. You do both on the Friends page.</p>
+    <p>To delete what KØRA's server keeps about you, open Settings → Launcher and choose <em>Delete</em> next to <em>Your KØRA data</em>. Your record, your KØRA cape, the capes you uploaded, your friends, requests, blocks and status are removed at once, and you disappear from your friends' lists; a deleted cape image can stay in caches for up to a day.</p>
 
     <h2>Changes</h2>
     <p>If KØRA starts handling data differently, this page will be updated first and the date above will change.</p>

@@ -77,6 +77,7 @@ Pick them on the Skins page. Everyone playing on KØRA sees them in Fabric 26.3,
   close free names suggested when yours is taken.
 - **Hats, wings and auras.** Six hats, four pairs of wings and six auras, all animated, seen by everyone on KØRA.
 - **KØRA badge.** Players using KØRA see a Saturn badge next to each other's names, and each other's capes and looks, in game.
+- **Friends.** Add players by their Minecraft name, see who's on and what they play, and join their server in one click.
 - **Memories.** A picture, and optionally a short clip, of your big moments, like the first diamonds or beating the Ender Dragon, kept automatically
   as a timeline. Works in every version and modpack, in any game language, with nothing running inside the game.
 
@@ -98,6 +99,7 @@ What works today (verified end to end on Windows 11 by installing and launching 
 | Name changes | ✅ Checks names with Mojang, suggests the closest free ones when a name is taken, explains the 30-day limit and changes it in one click. Screens tested with stand-in data; the live Mojang calls need a signed-in account |
 | KØRA cosmetics | ✅ Free capes (five animated presets, or any picture/GIF turned into a cape with matching elytra), animated hats (6), wings (4) and auras (6) with particles, previewed in 3D on the Skins page, and a Saturn KØRA badge (a spinning 3D Saturn for the owner) shown in game to other KØRA players. Fabric 26.3; the mod ships inside KØRA and is added at launch, so mods folders stay untouched. Players can delete their data from Settings |
 | Discord status | ✅ Built-in Rich Presence (no plugin): KØRA version, in the launcher / main menu / singleplayer / on a server with its name and live player count, a small badge for where you are, and a "Get KØRA" button. Follows the game through its log; clears when turned off or when KØRA closes |
+| Friends | ✅ Requests by Minecraft name, accept/decline, remove, block; friends see each other's place (launcher, main menu, singleplayer, server), version and loader. Sent about once a minute and on every change, only to accepted friends, only once there is one, and gone when KØRA closes. Home-network addresses are never shared. Join picks an instance with the friend's version, or asks. Two settings: be visible at all, and share the server. Tested with stand-in players against a local copy of the server; a real sign-in and a real join need a signed-in account |
 | Memories | ✅ Reads advancement announcements from the game log (formats and titles from the game's own translations, so any language), keeps hand-picked milestones, every challenge and optionally every advancement, and takes a picture of the game window (Windows Graphics Capture, client area only) as the toast appears. Timeline page with filters, search, favorites, viewer, delete. Verified on 26.3 (English and German) with injected log lines; a minimized game gets a memory without a picture. In Fabric 26.3 the KØRA mod (added for Memories even with badges and capes off, then offline) reports every finished advancement with its id (also where servers hide announcements), first-ever biome visits from the game's own Adventuring Time / Hot Tourist Destinations progress, rare mobs in sight (first sighting per world kept by KØRA), and the exact spot for each. Verified in a real 26.3 demo world: biome firsts with coordinates and pictures. Optional clips (off by default): while the game runs, the game window is recorded with Windows Graphics Capture, cropped and scaled to NV12 on the GPU (D3D11 video processor) and encoded to H.264 by Media Foundation (hardware encoder when present) in 2-second MP4 pieces; a moment joins the pieces around it into one MP4 without re-encoding. 10/20/30 s, 720p/1080p, a space limit that removes the oldest clips first and never favorites; video only. Verified: a 21.8 s clip from a real 26.3 game plays to the end in the viewer, the recorder used about 7% of one core in a debug build |
 | Performance | ✅ Hardware detection, 3 presets (writes real `options.txt` values + installs optimization mods + GC preset), optimization-mod picker, render/simulation distance, FPS cap, VSync, memory recommendations |
 | Instances | ✅ Create, duplicate, back up (zip), delete, rename, icons, cover pictures from your screenshots, per-instance Java/memory/JVM args/window size/game folder, repair (full re-verify) |
@@ -134,7 +136,7 @@ src/                     React UI (no direct filesystem/network access)
   lib/events.ts          backend events → stores (task progress, game logs, exits, auth)
   styles/tokens.css      design tokens: color, glass, radius, motion, type (dark + light)
   components/ui/         design-system primitives (Button, Select, Slider, Modal, Tabs, …)
-  features/<page>/       Home, Library, Instance, Memories, Discover, Servers, Skins, Performance, Settings, Boot
+  features/<page>/       Home, Library, Instance, Memories, Discover, Servers, Friends, Skins, Performance, Settings, Boot
 src-tauri/src/           Rust backend
   net.rs                 parallel downloader: retries, resume (HTTP Range), SHA-1 verification
   tasks.rs               progress reporting (atomic counters, throttled events, honest progress)
@@ -146,10 +148,11 @@ src-tauri/src/           Rust backend
   skins.rs               skins, capes and name changes (Mojang profile API)
   cosmetics.rs           KØRA badges and capes: ownership proof, game token, launch arguments, data deletion
   presence.rs discord.rs Discord Rich Presence: what to show, and a small client for Discord's local IPC
+  friends.rs             Friends: list, requests, sending your status, which address may be shared, joining
   memories.rs capture.rs Memories: advancements from the game log, pictures of the game window, storage
   system.rs              system info, news, panorama, logs, storage
 mods/vitra-cosmetics/    the Fabric mod that draws badges and capes in game (plain javac, no Gradle)
-services/vitra-api/      api.xan.gripe: Cloudflare Worker + D1 for cosmetics (who uses KØRA, capes)
+services/vitra-api/      api.xan.gripe: Cloudflare Worker + D1 for cosmetics (who uses KØRA, capes) and friends
 site/                    the xan.gripe pages: /kora/ (download, privacy, terms), /vitra/ (redirects and the update feed) and /k3/
 scripts/                 release manifest, cosmetics mod build, cape art, site preview
 ```
