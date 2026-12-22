@@ -486,7 +486,7 @@ function Storage({ s, update }: SectionProps) {
         label="Game data location"
         description={
           <>
-            <span className="t-mono selectable">{info?.dataDir ?? "…"}</span>
+            <span className="t-mono selectable" style={{ overflowWrap: "anywhere" }}>{info?.dataDir ?? "…"}</span>
             <br />
             Changing it doesn't move existing files — copy them over yourself, or keep using the old location.
           </>

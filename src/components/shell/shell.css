@@ -444,6 +444,12 @@
 }
 body:has(> .modal-scrim) .toasts {
   inset: 20px auto auto 20px;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  width: calc(100vw - 40px);
+}
+body:has(> .modal-scrim) .toast {
+  width: 310px;
 }
 .toast {
   display: flex;
