@@ -1,0 +1,4 @@
+{
+  "net/minecraft/client/renderer/entity/state/PlayerRenderState": null,
+  "net/minecraft/world/entity/animal/MushroomCow$MushroomType": "net/minecraft/world/entity/animal/cow/MushroomCow$Variant"
+}

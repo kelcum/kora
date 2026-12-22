@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "vitra-cosmetics",
-  "version": "${version}",
   "name": "KØRA Cosmetics",
   "description": "Shows the KØRA badge next to players using KØRA and their KØRA capes, hats, wings and auras, and tells KØRA about your big moments for its Memories. Added by the KØRA launcher.",
   "authors": ["k3"],
@@ -11,6 +10,5 @@
   "environment": "client",
   "entrypoints": { "client": ["app.vitra.cosmetics.VitraCosmetics"] },
   "mixins": ["vitra-cosmetics.mixins.json"],
-  "depends": { "fabricloader": ">=0.18.0", "minecraft": "~26.3", "java": ">=25" },
   "recommends": { "fabric-api": "*" }
 }

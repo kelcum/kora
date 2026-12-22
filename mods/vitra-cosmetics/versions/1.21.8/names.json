@@ -1,0 +1,5 @@
+{
+  "net/minecraft/client/renderer/entity/player/PlayerRenderer": "net/minecraft/client/renderer/entity/player/AvatarRenderer",
+  "net/minecraft/client/renderer/entity/state/PlayerRenderState": "net/minecraft/client/renderer/entity/state/AvatarRenderState",
+  "net/minecraft/client/resources/PlayerSkin": "net/minecraft/world/entity/player/PlayerSkin"
+}

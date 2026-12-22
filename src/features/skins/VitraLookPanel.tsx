@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../../components/ui/Button";
 import { Notice, Skeleton } from "../../components/ui/Feedback";
 import { api, errorMessage } from "../../lib/api";
+import { COSMETICS_VERSIONS } from "../../lib/format";
 import { toast, useActiveAccount, useSelectedInstance, useSettings } from "../../lib/store";
 import { HATS, hatThumb, type HatDef } from "./hats";
 import { WINGS, wingsThumb } from "./wings";
@@ -178,7 +179,8 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
                   </>
                 ) : (
                   <>
-                    KØRA {kind === "hat" ? "hats" : kind === "wings" ? "wings" : "auras"} show in <b>Fabric 26.3</b> instances. {instance.name} is{" "}
+                    KØRA {kind === "hat" ? "hats" : kind === "wings" ? "wings" : "auras"} show in <b>Fabric</b>{" "}
+                    {COSMETICS_VERSIONS}. {instance.name} is{" "}
                     {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}.
                   </>
                 )}

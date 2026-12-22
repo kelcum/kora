@@ -2,6 +2,10 @@ package app.vitra.cosmetics;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,16 +28,11 @@ public final class VitraCosmetics implements ClientModInitializer {
     }
 
     private static void selfTest() {
-        for (String c : new String[] {
-            "net.minecraft.world.entity.player.Player",
-            "net.minecraft.client.player.AbstractClientPlayer",
-            "net.minecraft.client.gui.components.PlayerTabOverlay",
-            "net.minecraft.client.renderer.entity.player.AvatarRenderer",
-        }) {
+        for (Class<?> c : new Class<?>[] {Player.class, AbstractClientPlayer.class, PlayerTabOverlay.class, AvatarRenderer.class}) {
             try {
-                Class.forName(c, true, VitraCosmetics.class.getClassLoader());
+                Class.forName(c.getName(), true, VitraCosmetics.class.getClassLoader());
             } catch (Throwable t) {
-                LOG.error("Vitra Cosmetics self-test failed on {}", c, t);
+                LOG.error("Vitra Cosmetics self-test failed on {}", c.getName(), t);
                 return;
             }
         }

@@ -41,6 +41,7 @@ hickory-resolver = { version = "0.25", default-features = false, features = ["to
 tauri-plugin-updater = "2"
 rusqlite = { version = "0.40.2", features = ["bundled"] }
 jpeg-encoder = "0.7.1"
+dunce = "1"
 
 [profile.release]
 codegen-units = 1

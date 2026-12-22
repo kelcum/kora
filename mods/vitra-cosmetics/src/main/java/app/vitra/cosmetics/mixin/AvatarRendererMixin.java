@@ -1,10 +1,8 @@
 package app.vitra.cosmetics.mixin;
 
-import app.vitra.cosmetics.AuraLayer;
 import app.vitra.cosmetics.Directory;
-import app.vitra.cosmetics.HatLayer;
+import app.vitra.cosmetics.LookLayer;
 import app.vitra.cosmetics.Wings;
-import app.vitra.cosmetics.WingsLayer;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -24,10 +22,8 @@ abstract class AvatarRendererMixin extends LivingEntityRenderer<Avatar, AvatarRe
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void vitra$hat(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
-        addLayer(new HatLayer(this));
-        addLayer(new WingsLayer(this));
-        addLayer(new AuraLayer(this));
+    private void vitra$looks(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
+        addLayer(new LookLayer(this));
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("RETURN"))

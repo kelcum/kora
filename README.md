@@ -40,7 +40,8 @@
   </tr>
 </table>
 
-Pick them on the Skins page. Everyone playing on KØRA sees them in Fabric 26.3, along with your cape and the KØRA badge.
+Pick them on the Skins page. Everyone playing on KØRA sees them in Fabric instances, along with your cape and the KØRA badge.
+They work on Minecraft 1.20 to 1.20.1, 1.21 to 1.21.1, 1.21.4 to 1.21.11 and 26.1 to 26.4.1.
 
 <p align="center">
   <img src="site/kora/shots/home.webp" width="920" alt="KØRA's home screen: the selected instance with a large Play button next to your player in 3D wearing an animated cape, recent worlds, KØRA player counts and quick links.">
@@ -96,9 +97,9 @@ What works today (verified end to end on Windows 11 by installing and launching 
 | Accounts | ✅ Microsoft device-code sign-in → Xbox Live → XSTS → Minecraft; tokens encrypted with a key held in the OS credential store. Uses KØRA's built-in Azure app, approved by Mojang. Verified with a real account: sign-in, signed-in launch, Quick Play into Hypixel |
 | Skins & capes | ✅ 3D viewer (rotate, zoom, views, slim/classic, animations, elytra preview), skin library, **Popular** skins (well-known players, live from Mojang), **Find** any player's skin by name or link, upload to account, Mojang cape selection, OptiFine cape preview + signed-in editor link + in-game check (Capes mod) |
 | Name changes | ✅ Checks names with Mojang, suggests the closest free ones when a name is taken, explains the 30-day limit and changes it in one click. Screens tested with stand-in data; the live Mojang calls need a signed-in account |
-| KØRA cosmetics | ✅ Free capes (five animated presets, or any picture/GIF turned into a cape with matching elytra), animated hats (6), wings (4) and auras (6) with particles, previewed in 3D on the Skins page, and a Saturn KØRA badge (a spinning 3D Saturn for the owner) shown in game to other KØRA players. Fabric 26.3; the mod ships inside KØRA and is added at launch, so mods folders stay untouched. Players can delete their data from Settings |
+| KØRA cosmetics | ✅ Free capes (five animated presets, or any picture/GIF turned into a cape with matching elytra), animated hats (6), wings (4) and auras (6) with particles, previewed in 3D on the Skins page, and a Saturn KØRA badge (a spinning 3D Saturn for the owner) shown in game to other KØRA players. Fabric 1.20 to 1.20.1, 1.21 to 1.21.1, 1.21.4 to 1.21.11 and 26.1 to 26.4.1, each launched for real; the mod ships inside KØRA, one build per version line, and is added at launch, so mods folders stay untouched. Players can delete their data from Settings |
 | Discord status | ✅ Built-in Rich Presence (no plugin): KØRA version, in the launcher / main menu / singleplayer / on a server with its name and live player count, a small badge for where you are, and a "Get KØRA" button. Follows the game through its log; clears when turned off or when KØRA closes |
-| Memories | ✅ Reads advancement announcements from the game log (formats and titles from the game's own translations, so any language), keeps hand-picked milestones, every challenge and optionally every advancement, and takes a picture of the game window (Windows Graphics Capture, client area only) as the toast appears. Timeline page with filters, search, favorites, viewer, delete. Verified on 26.3 (English and German) with injected log lines; a minimized game gets a memory without a picture. In Fabric 26.3 the KØRA mod (added for Memories even with badges and capes off, then offline) reports every finished advancement with its id (also where servers hide announcements), first-ever biome visits from the game's own Adventuring Time / Hot Tourist Destinations progress, rare mobs in sight (first sighting per world kept by KØRA), and the exact spot for each. Verified in a real 26.3 demo world: biome firsts with coordinates and pictures. Optional clips (off by default): while the game runs, the game window is recorded with Windows Graphics Capture, cropped and scaled to NV12 on the GPU (D3D11 video processor) and encoded to H.264 by Media Foundation (hardware encoder when present) in 2-second MP4 pieces; a moment joins the pieces around it into one MP4 without re-encoding. 10/20/30 s, 720p/1080p, a space limit that removes the oldest clips first and never favorites; video only. Verified: a 21.8 s clip from a real 26.3 game plays to the end in the viewer, the recorder used about 7% of one core in a debug build |
+| Memories | ✅ Reads advancement announcements from the game log (formats and titles from the game's own translations, so any language), keeps hand-picked milestones, every challenge and optionally every advancement, and takes a picture of the game window (Windows Graphics Capture, client area only) as the toast appears. Timeline page with filters, search, favorites, viewer, delete. Verified on 26.3 (English and German) with injected log lines; a minimized game gets a memory without a picture. In Fabric, on every version KØRA cosmetics support, the KØRA mod (added for Memories even with badges and capes off, then offline) reports every finished advancement with its id (also where servers hide announcements), first-ever biome visits from the game's own Adventuring Time / Hot Tourist Destinations progress, rare mobs in sight (first sighting per world kept by KØRA), and the exact spot for each. Verified in a real 26.3 demo world: biome firsts with coordinates and pictures. Optional clips (off by default): while the game runs, the game window is recorded with Windows Graphics Capture, cropped and scaled to NV12 on the GPU (D3D11 video processor) and encoded to H.264 by Media Foundation (hardware encoder when present) in 2-second MP4 pieces; a moment joins the pieces around it into one MP4 without re-encoding. 10/20/30 s, 720p/1080p, a space limit that removes the oldest clips first and never favorites; video only. Verified: a 21.8 s clip from a real 26.3 game plays to the end in the viewer, the recorder used about 7% of one core in a debug build |
 | Performance | ✅ Hardware detection, 3 presets (writes real `options.txt` values + installs optimization mods + GC preset), optimization-mod picker, render/simulation distance, FPS cap, VSync, memory recommendations |
 | Instances | ✅ Create, duplicate, back up (zip), delete, rename, icons, cover pictures from your screenshots, per-instance Java/memory/JVM args/window size/game folder, repair (full re-verify) |
 | Import | ✅ Prism Launcher / PolyMC / MultiMC, CurseForge, Modrinth App, ATLauncher, GDLauncher and the official launcher, plus any plain `.minecraft` folder (auto-detected or pick a folder): version, loader, memory, play time, then a verified copy of mods, config, packs, shaders and worlds. The source is never modified |
@@ -123,7 +124,7 @@ Not done yet:
 - **CurseForge** (needs a CurseForge API key and per-mod distribution permissions). CurseForge `.zip` packs are detected and explained, not installed.
 - **macOS/Linux** builds. The cross-platform code paths exist, but a few features (GPU detection, launcher import, system Java search) are Windows-only and nothing has been tested on a Mac.
 - In-game FPS overlay (use <kbd>F3</kbd>; KØRA doesn't show invented numbers) and automated FPS benchmarking.
-- KØRA cosmetics for Minecraft versions other than 26.3 (each needs its own build of the mod).
+- KØRA cosmetics on Quilt, Forge and NeoForge, and on Minecraft versions not listed above (each needs its own build of the mod).
 
 ## Repository layout
 
@@ -171,9 +172,12 @@ npm run typecheck              # TypeScript
 cd src-tauri && cargo test     # Rust unit tests (rules, args, log parsing, path safety, …)
 ```
 
-The cosmetics mod is prebuilt at `src-tauri/resources/mods/`. To rebuild it you need a JDK 25 and Minecraft 26.3
-with Fabric installed once through KØRA: `python scripts/build-cosmetics-mod.py`. The script finds KØRA's game data
-folder by itself; if you moved it in Settings, point `VITRA_DATA` at it.
+The cosmetics mod is prebuilt at `src-tauri/resources/mods/`. To rebuild it you need Python 3.11+ and a JDK 25 (`JAVA_HOME`,
+or one in `~/.cache/jdk`): `python scripts/build-cosmetics-mod.py` builds every version, `… 26.4` just one. The script downloads
+Minecraft, Mojang's mappings and Fabric's tools from their official servers into `~/.cache/kora-mc` (`KORA_MC` moves it), checks
+their hashes, and needs no Gradle. The shared code is in `mods/vitra-cosmetics/src`. A folder in `mods/vitra-cosmetics/versions`
+holds only what differs from that version downwards: `java/` replaces shared files, `names.json` maps old class names to today's.
+A new Minecraft version needs a line in `TARGETS` in the script and in `src-tauri/src/cosmetics.rs`, and a real launch before it ships.
 
 Windows note: if the project lives in a very deep folder, the MSVC linker can hit the 260-character path limit.
 Set `CARGO_TARGET_DIR` to a short path (e.g. `C:\vt`) if you see `LNK1104`.

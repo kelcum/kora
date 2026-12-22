@@ -16,11 +16,26 @@ use crate::auth::{self, Identity};
 use crate::bail;
 use crate::error::{Error, Result};
 use crate::instances::Instance;
+use crate::minecraft::loaders::version_key;
 use crate::state::AppState;
 use crate::util;
 
 const API: &str = "https://api.xan.gripe";
 const TOKEN_MARGIN_MS: i64 = 2 * 3600 * 1000;
+
+const TARGETS: [(&str, &str, &[&str]); 11] = [
+    ("26.4", "0.18.0", &["26.4", "26.4.1"]),
+    ("26.3", "0.18.0", &["26.3"]),
+    ("26.2", "0.18.0", &["26.2"]),
+    ("26.1", "0.18.0", &["26.1", "26.1.1", "26.1.2"]),
+    ("1.21.11", "0.17.0", &["1.21.11"]),
+    ("1.21.10", "0.16.0", &["1.21.9", "1.21.10"]),
+    ("1.21.8", "0.16.0", &["1.21.6", "1.21.7", "1.21.8"]),
+    ("1.21.5", "0.16.0", &["1.21.5"]),
+    ("1.21.4", "0.16.0", &["1.21.4"]),
+    ("1.21.1", "0.15.11", &["1.21", "1.21.1"]),
+    ("1.20.1", "0.14.21", &["1.20", "1.20.1"]),
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VitraCape {
@@ -98,10 +113,18 @@ async fn proof(state: &AppState, uuid: &str, token: &str, purpose: &str) -> Resu
     }))
 }
 
+fn mod_target(game_version: &str) -> Option<(&'static str, &'static str)> {
+    TARGETS.iter().find(|(.., serves)| serves.contains(&game_version)).map(|(target, loader, _)| (*target, *loader))
+}
+
+fn loader_too_old(inst: &Instance) -> bool {
+    let oldest = mod_target(&inst.game_version).map(|(_, loader)| version_key(loader));
+    inst.loader_version.as_deref().is_some_and(|v| Some(version_key(v)) < oldest)
+}
+
 fn mod_jar(state: &AppState, game_version: &str) -> Option<PathBuf> {
-    let line: Vec<&str> = game_version.split('.').take(2).collect();
-    let name = format!("resources/mods/vitra-cosmetics-{}.jar", line.join("."));
-    state.app.path().resolve(name, BaseDirectory::Resource).ok().filter(|p| p.is_file())
+    let name = format!("resources/mods/vitra-cosmetics-{}.jar", mod_target(game_version)?.0);
+    state.app.path().resolve(name, BaseDirectory::Resource).ok().filter(|p| p.is_file()).map(|p| dunce::simplified(&p).to_path_buf())
 }
 
 async fn game_token(state: &AppState, identity: &Identity) -> Result<String> {
@@ -130,6 +153,10 @@ async fn game_token(state: &AppState, identity: &Identity) -> Result<String> {
 pub async fn launch_args(state: &AppState, inst: &Instance, identity: &Identity) -> Vec<String> {
     let settings = state.settings();
     if !(settings.cosmetics || settings.memories) || inst.loader != "fabric" {
+        return vec![];
+    }
+    if loader_too_old(inst) {
+        log::warn!("KØRA cosmetics need a newer Fabric Loader than {} in this instance", inst.loader_version.as_deref().unwrap_or_default());
         return vec![];
     }
     let Some(jar) = mod_jar(state, &inst.game_version) else { return vec![] };
@@ -273,4 +300,68 @@ pub async fn set_vitra_look(state: State<'_, Arc<AppState>>, kind: String, id: O
         return Err(api_error(resp).await);
     }
     Ok(resp.json::<Value>().await?[kind].as_str().map(String::from))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn picks_the_build_made_for_the_version() {
+        for (version, target) in [
+            ("26.4.1", "26.4"),
+            ("26.4", "26.4"),
+            ("26.3", "26.3"),
+            ("26.2", "26.2"),
+            ("26.1.2", "26.1"),
+            ("26.1.1", "26.1"),
+            ("26.1", "26.1"),
+            ("1.21.11", "1.21.11"),
+            ("1.21.10", "1.21.10"),
+            ("1.21.9", "1.21.10"),
+            ("1.21.8", "1.21.8"),
+            ("1.21.7", "1.21.8"),
+            ("1.21.6", "1.21.8"),
+            ("1.21.5", "1.21.5"),
+            ("1.21.4", "1.21.4"),
+            ("1.21.1", "1.21.1"),
+            ("1.21", "1.21.1"),
+            ("1.20.1", "1.20.1"),
+            ("1.20", "1.20.1"),
+        ] {
+            assert_eq!(mod_target(version).map(|(t, _)| t), Some(target), "{version}");
+        }
+        for version in ["26.5", "26.4.2", "26.4-rc1", "26.3.1", "27.1", "1.21.3", "1.21.2", "1.20.6", "1.20.2", "1.19.4", "1.12.2", "26", "1", ""] {
+            assert_eq!(mod_target(version), None, "{version}");
+        }
+    }
+
+    #[test]
+    fn leaves_instances_with_an_old_loader_alone() {
+        let inst = |game: &str, loader: Option<&str>| Instance {
+            game_version: game.into(),
+            loader: "fabric".into(),
+            loader_version: loader.map(Into::into),
+            ..Default::default()
+        };
+        assert!(loader_too_old(&inst("1.20.1", Some("0.14.9"))));
+        assert!(loader_too_old(&inst("26.4", Some("0.17.3"))));
+        assert!(!loader_too_old(&inst("1.20.1", Some("0.14.21"))));
+        assert!(!loader_too_old(&inst("1.21.1", Some("0.16.14"))));
+        assert!(!loader_too_old(&inst("26.4", Some("0.20.1"))));
+        assert!(!loader_too_old(&inst("26.4", None)));
+    }
+
+    #[test]
+    fn every_build_is_bundled_and_says_the_same_versions() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/mods");
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), TARGETS.len());
+        for (target, loader, serves) in TARGETS {
+            let jar = std::fs::File::open(folder.join(format!("vitra-cosmetics-{target}.jar"))).unwrap();
+            let mut jar = zip::ZipArchive::new(jar).unwrap();
+            let info: Value = serde_json::from_reader(jar.by_name("fabric.mod.json").unwrap()).unwrap();
+            assert_eq!(info["depends"]["minecraft"], json!(serves), "{target}");
+            assert_eq!(info["depends"]["fabricloader"], json!(format!(">={loader}")), "{target}");
+        }
+    }
 }

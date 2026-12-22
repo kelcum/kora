@@ -3,13 +3,9 @@ package app.vitra.cosmetics;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -53,22 +49,22 @@ public final class Auras {
             return a;
         } catch (Exception e) {
             failed.add(id);
-            VitraCosmetics.LOG.warn("Couldn't load aura {}", id, e);
+            Hats.logFailure("aura", id, e);
             return null;
         }
     }
 
-    public static Pose motion(AvatarRenderState s, Loaded aura) {
+    public static Pose motion(Body s, Loaded aura) {
         long frame = Clock.now();
         if (frame - lastSweep > FORGET_NS / 2) {
             lastSweep = frame;
             Iterator<Motion> it = motions.values().iterator();
             while (it.hasNext()) if (frame - it.next().lastFrame > FORGET_NS) it.remove();
         }
-        return motions.computeIfAbsent(s.id, k -> new Motion()).step(frame, s, aura.effect());
+        return motions.computeIfAbsent(s.id(), k -> new Motion()).step(frame, s, aura.effect());
     }
 
-    public static final class AuraModel extends Model<Pose> {
+    public static final class AuraModel extends LookModel<Pose> {
         private record Piece(ModelPart part, float y, float yRot, String name, int index) {}
 
         private final List<Piece> pieces = new ArrayList<>();
@@ -76,16 +72,16 @@ public final class Auras {
         private final float topY;
 
         AuraModel(ModelPart root, JsonObject def) {
-            super(root, RenderTypes::entityTranslucentEmissive);
+            super(root, true);
             top = root.getChild(def.get("name").getAsString());
-            topY = top.getInitialPose().y();
+            topY = top.y;
             collect(top, def);
         }
 
         private void collect(ModelPart part, JsonObject def) {
             String name = def.get("name").getAsString();
             int index = name.startsWith("charm") ? Integer.parseInt(name.substring(5)) : 0;
-            pieces.add(new Piece(part, part.getInitialPose().y(), part.getInitialPose().yRot(), name, index));
+            pieces.add(new Piece(part, part.y, part.yRot, name, index));
             for (JsonElement e : def.getAsJsonArray("children")) {
                 JsonObject child = e.getAsJsonObject();
                 collect(part.getChild(child.get("name").getAsString()), child);
@@ -135,21 +131,21 @@ public final class Auras {
         private float time, ground = 1f, emit, spin;
         private int count;
 
-        Pose step(long frame, AvatarRenderState s, String effect) {
+        Pose step(long frame, Body s, String effect) {
             if (Clock.sameFrame(frame, lastFrame)) return pose;
             float dt = seen ? Math.max(0f, Math.min(0.05f, (frame - lastFrame) / 1e9f)) : 0f;
             lastFrame = frame;
             float vy = 0;
-            if (seen && dt > 0 && Math.abs(s.y - py) < 10) vy = (float) ((s.y - py) / dt);
+            if (seen && dt > 0 && Math.abs(s.y() - py) < 10) vy = (float) ((s.y() - py) / dt);
             seen = true;
-            py = s.y;
+            py = s.y();
             time += dt;
-            boolean grounded = !s.isFallFlying && !s.isVisuallySwimming && Math.abs(vy) < 0.8f;
+            boolean grounded = !s.gliding() && !s.swimming() && Math.abs(vy) < 0.8f;
             float target = grounded ? 1f : 0f;
             ground += (target - ground) * Math.min(1f, dt * (grounded ? 4f : 9f));
-            pose = new Pose(time, ground, s.isCrouching);
+            pose = new Pose(time, ground, s.crouching());
 
-            if (dt > 0 && !effect.isEmpty() && !s.isInvisible && !Minecraft.getInstance().isPaused() && near(s)) {
+            if (dt > 0 && !effect.isEmpty() && !s.invisible() && !Minecraft.getInstance().isPaused() && near(s)) {
                 emit += dt * 22f;
                 spin += dt;
                 while (emit >= 1f) {
@@ -161,10 +157,10 @@ public final class Auras {
         }
     }
 
-    static boolean near(AvatarRenderState s) {
+    static boolean near(Body s) {
         LocalPlayer me = Minecraft.getInstance().player;
         if (me == null) return true;
-        double dx = me.getX() - s.x, dy = me.getY() - s.y, dz = me.getZ() - s.z;
+        double dx = me.getX() - s.x(), dy = me.getY() - s.y(), dz = me.getZ() - s.z();
         return dx * dx + dy * dy + dz * dz < 48 * 48;
     }
 
@@ -172,18 +168,18 @@ public final class Auras {
         return a + RANDOM.nextDouble() * (b - a);
     }
 
-    private static void spawn(AvatarRenderState s, String effect, float t, int i, float ground) {
+    private static void spawn(Body s, String effect, float t, int i, float ground) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         double a = rnd(0, TAU);
-        double feet = s.y + 0.05;
+        double feet = s.y() + 0.05;
         ParticleOptions particle;
         double r, x, y, z, vx = 0, vy = 0, vz = 0;
         switch (effect) {
             case "celestial" -> {
                 if (i % 3 == 2) {
                     r = rnd(2, 13) * PX;
-                    particle = new DustParticleOptions(RANDOM.nextBoolean() ? 0xFFD56A : 0xFFF4C8, 1.12f);
+                    particle = Sparks.dust(RANDOM.nextBoolean() ? 0xFFD56A : 0xFFF4C8, 1.12f);
                     y = feet + 0.1;
                     vy = 0.03;
                 } else {
@@ -196,7 +192,7 @@ public final class Auras {
                     vy = 0.045;
                 }
                 if (RANDOM.nextFloat() < 0.08f) {
-                    particle = new DustParticleOptions(0xFFFFFF, 1.6f);
+                    particle = Sparks.dust(0xFFFFFF, 1.6f);
                     y = feet + rnd(0.3, 1.6);
                     r = rnd(8, 14) * PX;
                 }
@@ -212,7 +208,7 @@ public final class Auras {
                     particle = ParticleTypes.SMALL_FLAME;
                     vy = rnd(0.03, 0.06);
                 } else if (roll < 0.9f) {
-                    particle = new DustParticleOptions(RANDOM.nextBoolean() ? 0xFF7A1A : 0xFFC14A, 1.44f);
+                    particle = Sparks.dust(RANDOM.nextBoolean() ? 0xFF7A1A : 0xFFC14A, 1.44f);
                     vy = 0.08;
                 } else if (roll < 0.96f) {
                     particle = ParticleTypes.SMOKE;
@@ -225,7 +221,7 @@ public final class Auras {
                 if (i % 4 == 3) {
                     r = rnd(9.5, 11.5) * PX;
                     y = feet + 0.1;
-                    particle = new DustParticleOptions(RANDOM.nextBoolean() ? 0xBFEFFF : 0xFFFFFF, 1.12f);
+                    particle = Sparks.dust(RANDOM.nextBoolean() ? 0xBFEFFF : 0xFFFFFF, 1.12f);
                     vy = 0.02;
                 } else {
                     r = rnd(0, 16) * PX;
@@ -263,7 +259,7 @@ public final class Auras {
                 if (i % 4 == 3) {
                     r = rnd(7.5, 11.5) * PX;
                     y = feet + 0.1;
-                    particle = new DustParticleOptions(RANDOM.nextBoolean() ? 0xFF9FCF : 0xFFE0EF, 1.2f);
+                    particle = Sparks.dust(RANDOM.nextBoolean() ? 0xFF9FCF : 0xFFE0EF, 1.2f);
                     vy = 0.02;
                 } else if (i % 2 == 0) {
                     r = rnd(2, 18) * PX;
@@ -279,7 +275,7 @@ public final class Auras {
                 r = (strand ? 9.2 : rnd(8, 11)) * PX;
                 y = feet + 0.05;
                 float roll = RANDOM.nextFloat();
-                particle = roll < 0.55f ? ParticleTypes.SOUL_FIRE_FLAME : roll < 0.85f ? new DustParticleOptions(0x43E6D8, 1.28f) : ParticleTypes.SOUL;
+                particle = roll < 0.55f ? ParticleTypes.SOUL_FIRE_FLAME : roll < 0.85f ? Sparks.dust(0x43E6D8, 1.28f) : ParticleTypes.SOUL;
                 vy = particle == ParticleTypes.SOUL ? 0.02 : rnd(0.03, 0.06);
                 vx = -Math.sin(a) * 0.012;
                 vz = Math.cos(a) * 0.012;
@@ -289,8 +285,8 @@ public final class Auras {
             }
         }
         if (ground < 0.5f && y < feet + 0.3) y = feet + 0.3;
-        x = s.x + Math.cos(a) * r;
-        z = s.z + Math.sin(a) * r;
-        level.addParticle(particle, true, true, x, y, z, vx, vy, vz);
+        x = s.x() + Math.cos(a) * r;
+        z = s.z() + Math.sin(a) * r;
+        Sparks.add(level, particle, x, y, z, vx, vy, vz);
     }
 }

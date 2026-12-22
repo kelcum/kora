@@ -101,7 +101,7 @@ async fn neoforge_versions(state: &AppState) -> Result<Vec<String>> {
     Ok(r.versions)
 }
 
-fn version_key(v: &str) -> (Vec<u64>, u8, u64) {
+pub fn version_key(v: &str) -> (Vec<u64>, u8, u64) {
     let (core, pre) = match v.split_once('-') {
         Some((c, p)) => (c, Some(p)),
         None => (v, None),

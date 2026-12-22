@@ -1,6 +1,7 @@
 package app.vitra.cosmetics.mixin;
 
 import app.vitra.cosmetics.Badge;
+import app.vitra.cosmetics.Players;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -13,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class PlayerTabOverlayMixin {
     @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
     private void vitra$badge(PlayerInfo info, CallbackInfoReturnable<Component> cir) {
-        cir.setReturnValue(Badge.decorate(info.getProfile().id(), cir.getReturnValue()));
+        cir.setReturnValue(Badge.decorate(Players.id(info), cir.getReturnValue()));
     }
 }

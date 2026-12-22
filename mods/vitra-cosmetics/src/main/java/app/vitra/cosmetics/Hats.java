@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -15,10 +14,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -62,9 +57,14 @@ public final class Hats {
             return hat;
         } catch (Exception e) {
             failed.add(id);
-            VitraCosmetics.LOG.warn("Couldn't load hat {}", id, e);
+            logFailure("hat", id, e);
             return null;
         }
+    }
+
+    static void logFailure(String what, String id, Exception e) {
+        if (e instanceof FileNotFoundException) VitraCosmetics.LOG.info("This build has no {} called {}, so it stays hidden", what, id);
+        else VitraCosmetics.LOG.warn("Couldn't load {} {}", what, id, e);
     }
 
     private static InputStream resource(String path) throws FileNotFoundException {
@@ -76,18 +76,17 @@ public final class Hats {
     public record Baked(ModelPart root, JsonObject def, Identifier texture, boolean glow) {}
 
     static Baked bake(String kind, String id) throws Exception {
-        if (!id.matches("[a-z]{1,32}")) throw new IllegalArgumentException("bad " + kind + " id " + id);
+        if (!id.matches("[a-z]{1,32}")) throw new FileNotFoundException(kind + "/" + id);
         JsonObject def;
         try (InputStream in = resource("/assets/vitra/" + kind + "/" + id + ".json")) {
             def = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
-        byte[] png;
+        NativeImage image;
         try (InputStream in = resource("/assets/vitra/textures/" + kind + "/" + id + ".png")) {
-            png = in.readAllBytes();
+            image = NativeImage.read(in);
         }
-        NativeImage image = NativeImage.read(png);
         Identifier texture = Identifier.fromNamespaceAndPath("vitra", kind + "/" + id);
-        Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "Vitra " + kind + " " + id, image));
+        Textures.register(texture, image);
         JsonArray size = def.getAsJsonArray("texture");
         MeshDefinition mesh = new MeshDefinition();
         addPart(mesh.getRoot(), def.getAsJsonObject("root"));
@@ -123,28 +122,28 @@ public final class Hats {
         for (JsonElement e : p.getAsJsonArray("children")) addPart(part, e.getAsJsonObject());
     }
 
-    public static Pose motion(AvatarRenderState s, Loaded hat) {
+    public static Pose motion(Body s, Loaded hat) {
         long frame = Clock.now();
         if (frame - lastSweep > FORGET_NS / 2) {
             lastSweep = frame;
             Iterator<Motion> it = motions.values().iterator();
             while (it.hasNext()) if (frame - it.next().lastFrame > FORGET_NS) it.remove();
         }
-        return motions.computeIfAbsent(s.id, k -> new Motion()).step(frame, s, hat.effect());
+        return motions.computeIfAbsent(s.id(), k -> new Motion()).step(frame, s, hat.effect());
     }
 
-    public static final class HatModel extends Model<Pose> {
-        private record Flex(ModelPart part, PartPose rest, float flex, float bob, boolean top) {}
+    public static final class HatModel extends LookModel<Pose> {
+        private record Flex(ModelPart part, float y, float xRot, float yRot, float zRot, float flex, float bob, boolean top) {}
 
         private final List<Flex> flexes = new ArrayList<>();
 
         HatModel(ModelPart root, JsonObject def, boolean glow) {
-            super(root, glow ? RenderTypes::entityTranslucentEmissive : RenderTypes::entityCutout);
+            super(root, glow);
             collect(root.getChild(def.get("name").getAsString()), def, true);
         }
 
         private void collect(ModelPart part, JsonObject def, boolean top) {
-            flexes.add(new Flex(part, part.getInitialPose(), def.get("flex").getAsFloat(), def.get("bob").getAsFloat(), top));
+            flexes.add(new Flex(part, part.y, part.xRot, part.yRot, part.zRot, def.get("flex").getAsFloat(), def.get("bob").getAsFloat(), top));
             for (JsonElement e : def.getAsJsonArray("children")) {
                 JsonObject child = e.getAsJsonObject();
                 collect(part.getChild(child.get("name").getAsString()), child, false);
@@ -157,14 +156,14 @@ public final class Hats {
             for (Flex f : flexes) {
                 ModelPart m = f.part;
                 if (f.top) {
-                    m.y = f.rest.y() - p.lift;
-                    m.xRot = f.rest.xRot() + p.pitch * f.flex;
-                    m.yRot = f.rest.yRot() + p.twist;
-                    m.zRot = f.rest.zRot() + p.roll * f.flex;
+                    m.y = f.y - p.lift;
+                    m.xRot = f.xRot + p.pitch * f.flex;
+                    m.yRot = f.yRot + p.twist;
+                    m.zRot = f.zRot + p.roll * f.flex;
                 } else {
-                    m.y = f.rest.y() - (float) Math.sin(p.time * 2.2f) * f.bob;
-                    m.xRot = f.rest.xRot() + (p.lagPitch + p.pitch * 0.35f) * f.flex;
-                    m.zRot = f.rest.zRot() + (p.lagRoll + p.roll * 0.35f) * f.flex;
+                    m.y = f.y - (float) Math.sin(p.time * 2.2f) * f.bob;
+                    m.xRot = f.xRot + (p.lagPitch + p.pitch * 0.35f) * f.flex;
+                    m.zRot = f.zRot + (p.lagRoll + p.roll * 0.35f) * f.flex;
                 }
             }
         }
@@ -182,16 +181,16 @@ public final class Hats {
             return Math.max(lo, Math.min(hi, v));
         }
 
-        Pose step(long frame, AvatarRenderState s, String effect) {
+        Pose step(long frame, Body s, String effect) {
             if (Clock.sameFrame(frame, lastFrame)) return pose;
             float dt = seen ? clamp((frame - lastFrame) / 1e9f, 0f, 0.05f) : 0f;
             lastFrame = frame;
-            float yaw = s.bodyRot + s.yRot;
+            float yaw = s.bodyRot() + s.yRot();
             float speed = 0, vy = 0, yawRate = 0;
             if (seen && dt > 0) {
-                double dx = s.x - px, dy = s.y - py, dz = s.z - pz;
+                double dx = s.x() - px, dy = s.y() - py, dz = s.z() - pz;
                 if (dx * dx + dy * dy + dz * dz < 100) {
-                    double body = Math.toRadians(s.bodyRot);
+                    double body = Math.toRadians(s.bodyRot());
                     speed = (float) ((dx * -Math.sin(body) + dz * Math.cos(body)) / dt);
                     vy = (float) (dy / dt);
                 }
@@ -200,14 +199,14 @@ public final class Hats {
                 yawRate = clamp(d / dt, -720f, 720f);
             }
             seen = true;
-            px = s.x;
-            py = s.y;
-            pz = s.z;
+            px = s.x();
+            py = s.y();
+            pz = s.z();
             lastYaw = yaw;
             time += dt;
 
-            float amount = Math.min(1f, s.walkAnimationSpeed);
-            float phase = s.walkAnimationPos * 0.6662f;
+            float amount = Math.min(1f, s.walkSpeed());
+            float phase = s.walkPos() * 0.6662f;
             float swing = (float) Math.sin(phase) * amount;
             float tp = clamp(-speed * 0.032f, -0.22f, 0.22f);
             float tr = clamp(-yawRate * 0.0009f, -0.3f, 0.3f) + swing * 0.07f;
@@ -235,7 +234,7 @@ public final class Hats {
             }
 
             pose = new Pose(pitch, roll, lp - pitch, lr - roll + (float) Math.sin(time * 1.3f) * 0.025f, lift, twist, time);
-            if (dt > 0 && effect.equals("halo") && !s.isInvisible && !Minecraft.getInstance().isPaused() && Auras.near(s)) {
+            if (dt > 0 && effect.equals("halo") && !s.invisible() && !Minecraft.getInstance().isPaused() && Auras.near(s)) {
                 emit += dt * 6f;
                 while (emit >= 1f) {
                     emit -= 1f;
@@ -246,17 +245,17 @@ public final class Hats {
         }
     }
 
-    private static void sparkle(AvatarRenderState s) {
+    private static void sparkle(Body s) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         double a = RANDOM.nextDouble() * Math.PI * 2;
         double r = 0.18 + RANDOM.nextDouble() * 0.1;
-        double y = s.y + (s.isCrouching ? 1.78 : 2.08) + (RANDOM.nextDouble() - 0.5) * 0.06;
+        double y = s.y() + (s.crouching() ? 1.78 : 2.08) + (RANDOM.nextDouble() - 0.5) * 0.06;
         float roll = RANDOM.nextFloat();
         ParticleOptions particle = roll < 0.18f ? ParticleTypes.END_ROD
-            : new DustParticleOptions(RANDOM.nextBoolean() ? 0xFFD25C : 0xFFF4C8, 0.72f);
+            : Sparks.dust(RANDOM.nextBoolean() ? 0xFFD25C : 0xFFF4C8, 0.72f);
         double vy = particle == ParticleTypes.END_ROD ? -0.012 : -0.025;
-        level.addParticle(particle, true, true, s.x + Math.cos(a) * r, y, s.z + Math.sin(a) * r,
+        Sparks.add(level, particle, s.x() + Math.cos(a) * r, y, s.z() + Math.sin(a) * r,
             Math.cos(a) * 0.006, vy, Math.sin(a) * 0.006);
     }
 }

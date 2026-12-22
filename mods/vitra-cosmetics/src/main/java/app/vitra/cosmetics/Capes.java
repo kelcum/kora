@@ -2,10 +2,9 @@ package app.vitra.cosmetics;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -32,7 +31,7 @@ public final class Capes {
 
     private Capes() {}
 
-    public static ClientAsset.Texture textureFor(UUID player) {
+    public static Identifier textureFor(UUID player) {
         long now = System.currentTimeMillis();
         if (now - lastSweep > SWEEP_MS) {
             lastSweep = now;
@@ -43,7 +42,7 @@ public final class Capes {
         Animated tex = loaded.get(cape.id());
         if (tex != null) lastUsed.put(cape.id(), now);
         else if (started.add(cape.id())) download(cape);
-        return tex;
+        return tex == null ? null : tex.frame();
     }
 
     private static void download(Directory.Cape cape) {
@@ -72,7 +71,7 @@ public final class Capes {
             VitraCosmetics.LOG.warn("Skipping cape {}: the image is too big", cape.id());
             return;
         }
-        try (NativeImage all = NativeImage.read(png)) {
+        try (NativeImage all = NativeImage.read(new ByteArrayInputStream(png))) {
             int w = all.getWidth(), frameH = w / 2;
             int frames = Math.max(1, Math.min(cape.frames(), all.getHeight() / frameH));
             Identifier[] ids = new Identifier[frames];
@@ -80,10 +79,9 @@ public final class Capes {
                 NativeImage frame = new NativeImage(w, frameH, true);
                 all.copyRect(frame, 0, i * frameH, 0, 0, w, frameH, false, false);
                 ids[i] = Identifier.fromNamespaceAndPath("vitra", "capes/" + cape.id() + "/" + i);
-                int n = i;
-                Minecraft.getInstance().getTextureManager().register(ids[i], new DynamicTexture(() -> "Vitra cape " + cape.id() + " #" + n, frame));
+                Textures.register(ids[i], frame);
             }
-            loaded.put(cape.id(), new Animated(ids[0], ids, Math.max(20, cape.delay())));
+            loaded.put(cape.id(), new Animated(ids, Math.max(20, cape.delay())));
             lastUsed.put(cape.id(), System.currentTimeMillis());
         } catch (Exception e) {
             VitraCosmetics.LOG.warn("Couldn't read cape {}", cape.id(), e);
@@ -97,7 +95,7 @@ public final class Capes {
             loaded.remove(id);
             lastUsed.remove(id);
             started.remove(id);
-            for (Identifier frame : e.getValue().frames()) Minecraft.getInstance().getTextureManager().release(frame);
+            for (Identifier frame : e.getValue().frames()) Textures.release(frame);
         }
     }
 
@@ -105,9 +103,8 @@ public final class Capes {
         return ((b[at] & 0xFFL) << 24) | ((b[at + 1] & 0xFFL) << 16) | ((b[at + 2] & 0xFFL) << 8) | (b[at + 3] & 0xFFL);
     }
 
-    private record Animated(Identifier id, Identifier[] frames, int delay) implements ClientAsset.Texture {
-        @Override
-        public Identifier texturePath() {
+    private record Animated(Identifier[] frames, int delay) {
+        Identifier frame() {
             if (frames.length == 1) return frames[0];
             return frames[(int) ((System.currentTimeMillis() / delay) % frames.length)];
         }

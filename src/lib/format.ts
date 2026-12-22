@@ -58,6 +58,8 @@ export const LOADER_LABEL: Record<Loader, string> = {
   neoforge: "NeoForge",
 };
 
+export const COSMETICS_VERSIONS = "1.20 to 1.20.1, 1.21 to 1.21.1, 1.21.4 to 1.21.11 and 26.1 to 26.4.1";
+
 export function fileSrc(path: string | null | undefined): string | undefined {
   if (!path) return undefined;
   if (path.startsWith("http") || path.startsWith("data:")) return path;
