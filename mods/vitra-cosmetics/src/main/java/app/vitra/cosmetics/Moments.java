@@ -37,8 +37,11 @@ public final class Moments {
         "minecraft:creaking", "minecraft:skeleton_horse");
     private static final double SIGHT = 24;
     private static final int BURST = 3;
+    private static final int QUIET = 5;
 
     private static ClientAdvancements tracked;
+    private static ClientLevel lastLevel;
+    private static int quiet;
     private static final Map<String, Boolean> done = new HashMap<>();
     private static final Map<String, Set<String>> criteria = new HashMap<>();
     private static final Set<String> sighted = new HashSet<>();
@@ -81,6 +84,7 @@ public final class Moments {
         ClientLevel level = mc.level;
         if (connection == null || player == null || level == null) {
             tracked = null;
+            lastLevel = null;
             return;
         }
         ClientAdvancements advancements = connection.getAdvancements();
@@ -90,18 +94,25 @@ public final class Moments {
             criteria.clear();
             sighted.clear();
         }
+        if (level != lastLevel) {
+            lastLevel = level;
+            quiet = QUIET;
+        } else if (quiet > 0) {
+            quiet--;
+        }
         checkAdvancements(advancements, player, level);
         checkMobs(player, level);
     }
 
     private static void checkAdvancements(ClientAdvancements advancements, LocalPlayer player, ClientLevel level) {
         List<JsonObject> found = new ArrayList<>();
+        boolean settled = quiet == 0 && !done.isEmpty();
         for (Goals.Goal goal : Goals.of(advancements)) {
             String id = goal.id();
             boolean now = goal.progress().isDone();
             Boolean before = done.put(id, now);
             Goals.Card card = goal.card();
-            if (before != null && !before && now && (card != null || DEBUG)) {
+            if (now && (before == null ? settled : !before) && (card != null || DEBUG)) {
                 JsonObject o = new JsonObject();
                 o.addProperty("kind", "advancement");
                 o.addProperty("id", id);

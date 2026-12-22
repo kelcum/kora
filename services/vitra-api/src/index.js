@@ -390,7 +390,7 @@ async function addUnlocks(env, req, b) {
   const ids = [...new Set(b.ids)].filter(id => typeof id === 'string' && Object.hasOwn(LOCKED, id));
   if (ids.length && !isAdmin(env, uuid)) {
     const now = Date.now();
-    await env.DB.batch(ids.map(id => env.DB.prepare('INSERT OR IGNORE INTO unlocks (uuid, id, created) VALUES (?1, ?2, ?3)').bind(uuid, id, now)));
+    await env.DB.batch(ids.map(id => env.DB.prepare('INSERT OR IGNORE INTO unlocks (uuid, id, created) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM users WHERE uuid = ?1)').bind(uuid, id, now)));
   }
   return unlocksReply(env, uuid);
 }

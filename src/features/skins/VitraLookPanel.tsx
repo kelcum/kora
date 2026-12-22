@@ -196,7 +196,7 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
 
           {known && memories && chosen?.needsMod && !chosen.open && (
             <span className="t-faint" style={{ fontSize: 12.5 }}>
-              KØRA only spots mobs in Fabric 26.3 instances.
+              KØRA only spots mobs in Fabric instances on {COSMETICS_VERSIONS}.
             </span>
           )}
 

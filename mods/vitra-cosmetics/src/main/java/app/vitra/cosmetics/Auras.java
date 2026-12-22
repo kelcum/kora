@@ -280,6 +280,40 @@ public final class Auras {
                 vx = -Math.sin(a) * 0.012;
                 vz = Math.cos(a) * 0.012;
             }
+            case "beacon" -> {
+                if (i % 12 == 0) {
+                    r = rnd(0, 5) * PX;
+                    y = feet + 0.1;
+                    particle = ParticleTypes.END_ROD;
+                    vy = 0.07;
+                } else if (i % 3 == 0) {
+                    r = rnd(4, 15) * PX;
+                    y = feet + rnd(0.05, 1.1);
+                    float roll = RANDOM.nextFloat();
+                    particle = Sparks.dust(roll < 0.45f ? 0x8FF7E6 : roll < 0.8f ? 0xFFFFFF : 0xFFD86B, 0.7f);
+                    vy = 0.05;
+                } else {
+                    return;
+                }
+            }
+            case "sculk" -> {
+                r = rnd(4, 14) * PX;
+                y = feet + 0.05;
+                float roll = RANDOM.nextFloat();
+                if (roll < 0.5f) {
+                    particle = ParticleTypes.SCULK_CHARGE_POP;
+                    vy = rnd(0.02, 0.05);
+                } else if (roll < 0.56f) {
+                    particle = ParticleTypes.SCULK_SOUL;
+                    vy = 0.03;
+                } else if (roll < 0.85f) {
+                    particle = Sparks.dust(RANDOM.nextBoolean() ? 0x29DFEB : 0x0FA5AF, 0.9f);
+                    y = feet + rnd(0.05, 0.7);
+                    vy = 0.03;
+                } else {
+                    return;
+                }
+            }
             default -> {
                 return;
             }

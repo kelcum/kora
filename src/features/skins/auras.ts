@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Points, PointsMaterial } from "three";
 import { modelThumb, type BuiltHat, type HatDef } from "./hats";
 
-export type AuraEffect = "celestial" | "inferno" | "frost" | "void" | "sakura" | "spirit";
+export type AuraEffect = "celestial" | "inferno" | "frost" | "void" | "sakura" | "spirit" | "sculk" | "beacon";
 
 export interface AuraDef extends HatDef {
   effect?: AuraEffect | null;
@@ -179,6 +179,55 @@ const STYLES: Record<AuraEffect, AuraStyle> = {
         from: [0.85, 1, 0.98],
         to: [0.12, 0.75, 0.8],
         life: rnd(1.4, 2.4),
+      };
+    },
+  },
+  sculk: {
+    size: 2.8,
+    rate: 20,
+    sway: 1,
+    twinkle: 0.7,
+    pull: 0,
+    spawn: () => {
+      const a = rnd(0, Math.PI * 2);
+      const r = rnd(4, 14);
+      const soul = Math.random() < 0.08;
+      return {
+        x: Math.cos(a) * r,
+        y: soul ? 1 : rnd(0.5, 9),
+        z: Math.sin(a) * r,
+        vx: 0,
+        vy: soul ? rnd(8, 11) : rnd(3, 7),
+        vz: 0,
+        from: soul ? [0.9, 1, 1] : pick([[0.16, 0.87, 0.92], [0.06, 0.65, 0.69]] as [number, number, number][]),
+        to: [0.02, 0.24, 0.32],
+        life: soul ? rnd(1.6, 2.2) : rnd(0.8, 1.5),
+      };
+    },
+  },
+  beacon: {
+    size: 2.4,
+    rate: 14,
+    sway: 0.3,
+    twinkle: 0.7,
+    pull: 0,
+    spawn: (_, i) => {
+      const a = rnd(0, Math.PI * 2);
+      if (i % 5 === 0) {
+        const r = rnd(0, 5);
+        return { x: Math.cos(a) * r, y: 1, z: Math.sin(a) * r, vx: 0, vy: rnd(18, 24), vz: 0, from: [1, 1, 1], to: [0.6, 0.95, 1], life: rnd(1.4, 2) };
+      }
+      const r = rnd(4, 15);
+      return {
+        x: Math.cos(a) * r,
+        y: rnd(0.5, 16),
+        z: Math.sin(a) * r,
+        vx: 0,
+        vy: rnd(5, 9),
+        vz: 0,
+        from: pick([[0.56, 0.97, 0.9], [1, 1, 1], [1, 0.85, 0.42]] as [number, number, number][]),
+        to: [0.5, 0.85, 1],
+        life: rnd(0.9, 1.6),
       };
     },
   },

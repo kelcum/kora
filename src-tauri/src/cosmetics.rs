@@ -195,7 +195,7 @@ pub async fn launch_args(state: &AppState, inst: &Instance, identity: &Identity)
     }
     let Some(jar) = mod_jar(state, &inst.game_version) else { return vec![] };
     let jar = jar.to_string_lossy();
-    let mut args = vec![format!("-Dfabric.addMods={}", jar.strip_prefix(r"\\?\").filter(|p| !p.starts_with("UNC")).unwrap_or(&jar))];
+    let mut args = vec![format!("-Dfabric.addMods={}", jar)];
     if settings.memories {
         args.push("-Dvitra.moments=true".into());
     }

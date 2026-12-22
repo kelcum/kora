@@ -1531,7 +1531,7 @@ def echo_shard(f):
 
 
 def sculk_aura():
-    aura = aura_set("sculk", "Sculk aura", 6, "spirit", ("#e9fffd", "#43e6d8", "#0b5d74"), spirit_outer, spirit_inner, echo_shard, (0.75, 2.75, 0.75), (0, 45, 0))
+    aura = aura_set("sculk", "Sculk aura", 6, "sculk", ("#e9fffd", "#43e6d8", "#0b5d74"), spirit_outer, spirit_inner, echo_shard, (0.75, 2.75, 0.75), (0, 45, 0))
     disc, ring, inner, orbit = aura["root"].children
     disc.cubes[0].paint = floor_plane(sculk_disc)
     ring.cubes[0].paint = floor_plane(shriek_ring)
@@ -1641,7 +1641,7 @@ def obsidian(f):
 
 
 def beacon_aura():
-    aura = aura_set("beacon", "Beacon aura", 7, "celestial", ("#ffffff", "#8fe8ff", "#2f8fd8"), celestial_outer, celestial_inner, beacon_glass, (3, 3, 3), (0, 0, 0))
+    aura = aura_set("beacon", "Beacon aura", 7, "beacon", ("#ffffff", "#8fe8ff", "#2f8fd8"), celestial_outer, celestial_inner, beacon_glass, (3, 3, 3), (0, 0, 0))
     disc, ring, inner, orbit = aura["root"].children
     disc.cubes[0].paint = floor_plane(pyramid)
     ring.cubes[0].paint = floor_plane(beacon_frame)
