@@ -56,6 +56,18 @@ const NOW_PLAYING_FRESH_MS = 90 * 1000;
 const NOW_PLAYING_PREVIEW_MS = 10 * 60 * 1000;
 const MAX_NOW_PLAYING_BYTES = 16384;
 
+const MAX_FRIENDS = 200;
+const MAX_OPEN_REQUESTS = 50;
+const MAX_REQUESTS_PER_DAY = 30;
+const MAX_BLOCKS = 500;
+const MAX_FRIEND_ROWS = 450;
+const DAY_MS = 86400000;
+const PRESENCE_STATES = ['launcher', 'menu', 'world', 'server'];
+const LOADERS = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge'];
+const GAME_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,31}$/;
+const SERVER_RE = /^(\[[0-9a-f:.]{2,45}\]|[a-z0-9_][a-z0-9_.-]{0,252})(?::(\d{1,5}))?$/;
+const LOCAL_NAME_RE = /(^|\.)(localhost|local|localdomain|lan|home|home\.arpa|internal|intranet|corp|private)$/;
+
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
@@ -83,6 +95,10 @@ async function route(req, env, ctx, url) {
     return json({ players: await lookup(env, (await body(req)).players, !!claims) });
   }
   if (p === '/v1/me' && m === 'DELETE') return deleteMe(env, await body(req));
+  if (p === '/v1/me/status' && m === 'PUT') return setStatus(env, ctx, await friendUser(env, req), await body(req, 4096));
+  if (p === '/v1/me/status' && m === 'DELETE') return clearStatus(env, await friendUser(env, req));
+  if (p === '/v1/friends' && m === 'GET') return friendList(env, await friendUser(env, req));
+  if (p === '/v1/friends' && m === 'POST') return addFriend(env, await friendUser(env, req), await body(req, 4096));
   if (p === '/v1/presets' && m === 'GET') return presets(env);
   if (p === '/v1/stats' && m === 'GET') return stats(env);
   if (p === '/v1/nowplaying' && m === 'GET') return getNowPlaying(env);
@@ -135,6 +151,14 @@ async function route(req, env, ctx, url) {
   if ((r = p.match(/^\/v1\/admin\/breakage\/(\d{1,8})$/)) && m === 'POST') return markBreakagePosted(env, req, Number(r[1]), await body(req));
   if ((r = p.match(/^\/v1\/players\/([0-9a-f]{32})$/)) && m === 'GET') return player(env, r[1]);
   if ((r = p.match(/^\/v1\/capes\/([0-9a-f]{20})\.png$/)) && m === 'GET') return capeImage(env, ctx, req, r[1]);
+  if ((r = p.match(/^\/v1\/friends\/([0-9a-f]{32})$/))) {
+    if (m === 'PUT') return acceptFriend(env, await friendUser(env, req), r[1]);
+    if (m === 'DELETE') return removeFriend(env, await friendUser(env, req), r[1]);
+  }
+  if ((r = p.match(/^\/v1\/friends\/([0-9a-f]{32})\/block$/))) {
+    if (m === 'PUT') return blockPlayer(env, await friendUser(env, req), r[1]);
+    if (m === 'DELETE') return unblockPlayer(env, await friendUser(env, req), r[1]);
+  }
   if ((r = p.match(/^\/v1\/admin\/presets\/([a-z0-9-]{1,32})$/)) && m === 'PUT') return putPreset(env, req, r[1], await body(req));
   if ((r = p.match(/^\/v1\/admin\/capes\/([0-9a-f]{32})$/)) && m === 'DELETE') return removeCape(env, r[1], await body(req));
   if ((r = p.match(/^\/v1\/admin\/players\/([0-9a-f]{32})\/cape$/)) && m === 'PUT') return assignCape(env, req, r[1], await body(req));
@@ -364,9 +388,188 @@ async function deleteMe(env, b) {
          AND id NOT IN (SELECT cape FROM users WHERE cape IS NOT NULL AND uuid != ?1)
          AND id NOT IN (SELECT cape FROM presets)`
     ).bind(who.uuid),
+    env.DB.prepare('DELETE FROM friends WHERE requester = ?1 OR target = ?1').bind(who.uuid),
+    env.DB.prepare('DELETE FROM friend_blocks WHERE uuid = ?1 OR blocked = ?1').bind(who.uuid),
+    env.DB.prepare('DELETE FROM friend_sends WHERE uuid = ?1').bind(who.uuid),
+    env.DB.prepare('DELETE FROM presence WHERE uuid = ?1').bind(who.uuid),
     env.DB.prepare('DELETE FROM users WHERE uuid = ?1').bind(who.uuid),
   ]);
   return json({ deleted: true });
+}
+
+const PAIR = '((requester = ?1 AND target = ?2) OR (requester = ?2 AND target = ?1))';
+const BLOCKED_PAIR = 'EXISTS (SELECT 1 FROM friend_blocks WHERE (uuid = ?1 AND blocked = ?2) OR (uuid = ?2 AND blocked = ?1))';
+const FRIEND_COUNT = "SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (requester = ?1 OR target = ?1)";
+const BOTH_KNOWN = '(SELECT COUNT(*) FROM users WHERE uuid IN (?1, ?2)) = 2';
+let presenceSwept = 0;
+
+async function friendUser(env, req) {
+  const claims = await verifyToken(env, bearer(req));
+  const user = claims && await env.DB.prepare('SELECT uuid FROM users WHERE uuid = ?1').bind(claims.u).first();
+  if (!user) throw new HttpError(401, 'Token expired.');
+  return user.uuid;
+}
+
+async function friendList(env, me, result) {
+  const [links, blocks] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT f.requester, f.status AS link, f.created, u.uuid, u.name, p.state, p.server, p.version, p.loader, p.since
+       FROM friends f
+       JOIN users u ON u.uuid = CASE WHEN f.requester = ?1 THEN f.target ELSE f.requester END
+       LEFT JOIN presence p ON p.uuid = u.uuid AND f.status = 'accepted' AND p.updated > ?2
+       WHERE (f.requester = ?1 OR f.target = ?1) AND (f.status = 'accepted' OR f.requester = ?1 OR NOT EXISTS (
+         SELECT 1 FROM friend_blocks b WHERE (b.uuid = ?1 AND b.blocked = f.requester) OR (b.uuid = f.requester AND b.blocked = ?1)))
+       ORDER BY f.status = 'accepted' DESC, f.requester = ?1 DESC, f.created DESC LIMIT ?3`
+    ).bind(me, Date.now() - ONLINE_MS, MAX_FRIEND_ROWS),
+    env.DB.prepare(
+      'SELECT u.uuid, u.name FROM friend_blocks b JOIN users u ON u.uuid = b.blocked WHERE b.uuid = ?1 ORDER BY b.created DESC'
+    ).bind(me),
+  ]);
+  const out = { result, friends: [], incoming: [], outgoing: [], blocked: blocks.results };
+  for (const r of links.results) {
+    if (r.link === 'accepted') {
+      const status = r.state ? { state: r.state, server: r.server, version: r.version, loader: r.loader, since: r.since } : null;
+      out.friends.push({ uuid: r.uuid, name: r.name, badge: badgeFor(env, r.uuid), online: !!status, status });
+    } else {
+      out[r.requester === me ? 'outgoing' : 'incoming'].push({ uuid: r.uuid, name: r.name, created: r.created });
+    }
+  }
+  return json(out, 200, { 'cache-control': 'no-store' });
+}
+
+async function addFriend(env, me, b) {
+  const to = String(b?.uuid ?? '').replace(/-/g, '').toLowerCase();
+  if (!UUID_RE.test(to)) throw new HttpError(400, "That isn't a Minecraft player.");
+  if (to === me) throw new HttpError(400, "You can't add yourself.");
+  const [known, link, block, open, friends] = (await env.DB.batch([
+    env.DB.prepare('SELECT uuid FROM users WHERE uuid = ?1').bind(to),
+    env.DB.prepare(`SELECT requester, status FROM friends WHERE ${PAIR}`).bind(me, to),
+    env.DB.prepare(`SELECT ${BLOCKED_PAIR} AS yes`).bind(me, to),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE requester = ?1 AND status = 'pending'").bind(me),
+    env.DB.prepare(FRIEND_COUNT).bind(me),
+  ])).map(r => r.results[0]);
+  if (!known) throw new HttpError(404, "They haven't used KØRA yet.");
+  if (link?.status === 'accepted') throw new HttpError(409, "You're already friends.");
+  if (link?.requester === me) return friendList(env, me, 'sent');
+  if (link && !block.yes) return acceptFriend(env, me, to);
+  if (friends.n >= MAX_FRIENDS) throw new HttpError(429, `You can have up to ${MAX_FRIENDS} friends.`);
+  if (open.n >= MAX_OPEN_REQUESTS) throw new HttpError(429, `You have ${MAX_OPEN_REQUESTS} requests waiting for an answer. Cancel one first.`);
+  const now = Date.now();
+  const counted = await env.DB.prepare(
+    `INSERT INTO friend_sends (uuid, since, sent) SELECT uuid, ?2, 1 FROM users WHERE uuid = ?1
+     ON CONFLICT (uuid) DO UPDATE SET since = CASE WHEN since <= ?3 THEN ?2 ELSE since END, sent = CASE WHEN since <= ?3 THEN 1 ELSE sent + 1 END
+     WHERE since <= ?3 OR sent < ?4`
+  ).bind(me, now, now - DAY_MS, MAX_REQUESTS_PER_DAY).run();
+  if (!counted.meta.changes) throw new HttpError(429, "That's a lot of requests for one day. Try again tomorrow.");
+  const [, made] = await env.DB.batch([
+    env.DB.prepare(`DELETE FROM friends WHERE requester = ?2 AND target = ?1 AND status = 'pending' AND ${BLOCKED_PAIR}`).bind(me, to),
+    env.DB.prepare(
+      `INSERT INTO friends (requester, target, status, created) SELECT ?1, ?2, 'pending', ?3
+       WHERE (SELECT COUNT(*) FROM friends WHERE requester = ?1 AND status = 'pending') < ?4 AND ${BOTH_KNOWN} ON CONFLICT DO NOTHING`
+    ).bind(me, to, now, MAX_OPEN_REQUESTS),
+  ]);
+  if (!made.meta.changes) {
+    const other = await env.DB.prepare(`SELECT requester FROM friends WHERE ${PAIR}`).bind(me, to).first();
+    if (!other) throw new HttpError(409, "That request didn't go through. Try again.");
+    if (other.requester === to) return acceptFriend(env, me, to);
+  }
+  return friendList(env, me, 'sent');
+}
+
+async function acceptFriend(env, me, from) {
+  const [, link, mine, theirs] = (await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE friends SET status = 'accepted', accepted = ?3 WHERE requester = ?2 AND target = ?1 AND status = 'pending' AND NOT ${BLOCKED_PAIR}
+         AND (${FRIEND_COUNT}) < ?4 AND (${FRIEND_COUNT.replaceAll('?1', '?2')}) < ?4`
+    ).bind(me, from, Date.now(), MAX_FRIENDS),
+    env.DB.prepare(`SELECT requester, status FROM friends WHERE ${PAIR}`).bind(me, from),
+    env.DB.prepare(FRIEND_COUNT).bind(me),
+    env.DB.prepare(FRIEND_COUNT).bind(from),
+  ])).map(r => r.results[0]);
+  if (link?.status === 'accepted') return friendList(env, me, 'accepted');
+  if (link?.requester !== from) throw new HttpError(404, "That request isn't there anymore.");
+  if (mine.n >= MAX_FRIENDS) throw new HttpError(429, `You can have up to ${MAX_FRIENDS} friends.`);
+  if (theirs.n >= MAX_FRIENDS) throw new HttpError(429, "They can't add more friends right now.");
+  throw new HttpError(404, "That request isn't there anymore.");
+}
+
+async function removeFriend(env, me, other) {
+  await env.DB.prepare(`DELETE FROM friends WHERE ${PAIR}`).bind(me, other).run();
+  return friendList(env, me, 'removed');
+}
+
+async function blockPlayer(env, me, other) {
+  if (other === me) throw new HttpError(400, "You can't block yourself.");
+  const [known, , blocked] = (await env.DB.batch([
+    env.DB.prepare('SELECT uuid FROM users WHERE uuid = ?1').bind(other),
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO friend_blocks (uuid, blocked, created) SELECT ?1, ?2, ?3
+       WHERE (SELECT COUNT(*) FROM friend_blocks WHERE uuid = ?1) < ?4 AND ${BOTH_KNOWN}`
+    ).bind(me, other, Date.now(), MAX_BLOCKS),
+    env.DB.prepare('SELECT blocked FROM friend_blocks WHERE uuid = ?1 AND blocked = ?2').bind(me, other),
+    env.DB.prepare(`DELETE FROM friends WHERE ${PAIR} AND EXISTS (SELECT 1 FROM friend_blocks WHERE uuid = ?1 AND blocked = ?2)`).bind(me, other),
+  ])).map(r => r.results[0]);
+  if (!known) throw new HttpError(404, "They haven't used KØRA yet.");
+  if (!blocked) throw new HttpError(429, `You can block up to ${MAX_BLOCKS} players.`);
+  return friendList(env, me, 'blocked');
+}
+
+async function unblockPlayer(env, me, other) {
+  await env.DB.prepare('DELETE FROM friend_blocks WHERE uuid = ?1 AND blocked = ?2').bind(me, other).run();
+  return friendList(env, me, 'unblocked');
+}
+
+function isLocalHost(host) {
+  const ip4 = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/)?.slice(1).map(Number);
+  if (ip4) {
+    const [a, b, c] = ip4;
+    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b < 128) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b < 32)
+      || (a === 192 && (b === 168 || (b === 0 && (c === 0 || c === 2)))) || (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) || (a === 203 && b === 0 && c === 113);
+  }
+  if (host.startsWith('[')) return !/^\[[23][0-9a-f]{3}:/.test(host) || /^\[(2001:(db8|0|10|20)?:|2002:|3fff:)/.test(host);
+  const name = host.replace(/\.$/, '');
+  return !name.includes('.') || LOCAL_NAME_RE.test(name);
+}
+
+function serverAddress(value) {
+  const parts = value.trim().toLowerCase().match(SERVER_RE);
+  const port = parts?.[2] === undefined ? 25565 : Number(parts[2]);
+  let host;
+  try { host = parts && new URL(`http://${parts[1]}/`).hostname; } catch { host = null; }
+  if (!host || port < 1 || port > 65535) throw new HttpError(400, "That server address isn't valid.");
+  if (isLocalHost(host)) return null;
+  return port === 25565 ? host : `${host}:${port}`;
+}
+
+function optionalText(value, valid, message) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string' || value.length > 300 || !valid(value)) throw new HttpError(400, message);
+  return value;
+}
+
+async function setStatus(env, ctx, me, b) {
+  if (!PRESENCE_STATES.includes(b?.state)) throw new HttpError(400, "That status isn't valid.");
+  const version = optionalText(b.version, v => GAME_VERSION_RE.test(v), "That game version isn't valid.");
+  const loader = optionalText(b.loader, v => LOADERS.includes(v), "That mod loader isn't valid.");
+  const server = optionalText(b.server, () => true, "That server address isn't valid.");
+  const playing = b.state !== 'launcher';
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO presence (uuid, state, server, version, loader, since, updated) SELECT uuid, ?2, ?3, ?4, ?5, ?6, ?6 FROM users WHERE uuid = ?1
+     ON CONFLICT (uuid) DO UPDATE SET
+       since = CASE WHEN state = ?2 AND server IS ?3 AND version IS ?4 AND loader IS ?5 AND updated > ?7 THEN since ELSE ?6 END,
+       state = ?2, server = ?3, version = ?4, loader = ?5, updated = ?6`
+  ).bind(me, b.state, server && b.state === 'server' ? serverAddress(server) : null, playing ? version : null, playing ? loader : null, now, now - ONLINE_MS).run();
+  if (now - presenceSwept > DAY_MS / 24) {
+    presenceSwept = now;
+    ctx.waitUntil(env.DB.prepare('DELETE FROM presence WHERE updated < ?1').bind(now - DAY_MS).run());
+  }
+  return friendList(env, me);
+}
+
+async function clearStatus(env, me) {
+  await env.DB.prepare('DELETE FROM presence WHERE uuid = ?1').bind(me).run();
+  return json({ online: false });
 }
 
 async function putPreset(env, req, slug, b) {

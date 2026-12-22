@@ -29,20 +29,34 @@ pub enum Place {
 struct Game {
     instance_id: String,
     title: String,
+    version: String,
+    loader: String,
     started_at: i64,
     place: Place,
+}
+
+pub struct Playing {
+    pub place: Place,
+    pub version: String,
+    pub loader: String,
 }
 
 #[derive(Default)]
 pub struct Presence {
     games: Mutex<Vec<Game>>,
     changed: Notify,
+    pub(crate) moved: Notify,
     client: tokio::sync::Mutex<Option<Client>>,
 }
 
 impl Presence {
     pub fn poke(&self) {
         self.changed.notify_one();
+        self.moved.notify_one();
+    }
+
+    pub fn playing(&self) -> Option<Playing> {
+        self.games.lock().unwrap().last().map(|g| Playing { place: g.place.clone(), version: g.version.clone(), loader: g.loader.clone() })
     }
 
     pub fn game_started(&self, inst: &Instance, started_at: i64) {
@@ -52,7 +66,14 @@ impl Presence {
         };
         let mut games = self.games.lock().unwrap();
         games.retain(|g| g.instance_id != inst.id);
-        games.push(Game { instance_id: inst.id.clone(), title, started_at, place: Place::Menu });
+        games.push(Game {
+            instance_id: inst.id.clone(),
+            title,
+            version: inst.game_version.clone(),
+            loader: inst.loader.clone(),
+            started_at,
+            place: Place::Menu,
+        });
         drop(games);
         self.poke();
     }
@@ -90,9 +111,24 @@ fn loader_name(loader: &str) -> &str {
     }
 }
 
+fn message(line: &str) -> &str {
+    let mut rest = line.trim_start_matches(|c: char| c.is_ascii_digit() || " -:.,/".contains(c));
+    while let Some((_, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
+        if let Some(said) = after.strip_prefix(": ") {
+            return said;
+        }
+        rest = after.trim_start();
+    }
+    rest.strip_prefix('(').and_then(|r| r.split_once(") ")).map_or(rest, |(_, said)| said)
+}
+
 pub(crate) fn place_from_log(line: &str) -> Option<Place> {
     let line = line.trim();
-    if let Some((_, what)) = line.split_once("Vitra presence: ") {
+    if line.contains("[CHAT]") {
+        return None;
+    }
+    let line = message(line);
+    if let Some(what) = line.strip_prefix("Vitra presence: ") {
         return Some(match what.split_once(' ') {
             Some(("server", address)) => Place::Server(address.trim().to_string()),
             None if what == "world" => Place::World,
@@ -100,7 +136,7 @@ pub(crate) fn place_from_log(line: &str) -> Option<Place> {
             _ => Place::Server(String::new()),
         });
     }
-    if let Some((_, rest)) = line.split_once("Connecting to ") {
+    if let Some(rest) = line.strip_prefix("Connecting to ") {
         let (host, port) = rest.rsplit_once(", ")?;
         let port = port.trim().parse::<u16>().ok()?;
         if host.is_empty() || host.contains(' ') {
@@ -108,10 +144,10 @@ pub(crate) fn place_from_log(line: &str) -> Option<Place> {
         }
         return Some(Place::Server(if port == DEFAULT_PORT { host.to_string() } else { format!("{host}:{port}") }));
     }
-    if line.contains("Starting integrated minecraft server") {
+    if line.starts_with("Starting integrated minecraft server") {
         return Some(Place::World);
     }
-    if line.ends_with("Stopping server") {
+    if line == "Stopping server" {
         return Some(Place::Menu);
     }
     None
@@ -284,6 +320,48 @@ mod tests {
         assert_eq!(place_from_log("Connecting to the Modrinth API"), None);
         assert_eq!(place_from_log("[12:00:01] [Render thread/INFO]: Connecting to play.example.com, 25565"), Some(Place::Server("play.example.com".into())));
         assert_eq!(place_from_log("[12:00:02] [Render thread/INFO] (vitra-cosmetics) Vitra presence: menu"), Some(Place::Menu));
+    }
+
+    #[test]
+    fn reads_every_log_layout() {
+        let there = Some(Place::Server("play.example.com:25570".into()));
+        for start in [
+            "",
+            "[12:00:01] [Render thread/INFO]: ",
+            "[12:00:01] [Render thread/INFO] (Minecraft) ",
+            "[22Dec2026 12:00:01.123] [Render thread/INFO] [net.minecraft.client.gui.screens.ConnectScreen/]: ",
+            "[12:00:01] [main/INFO] [net.minecraft.client.multiplayer.GuiConnecting]: ",
+            "2013-07-01 12:00:01 [CLIENT] [INFO] ",
+        ] {
+            assert_eq!(place_from_log(&format!("{start}Connecting to play.example.com, 25570")), there, "{start}");
+            assert_eq!(place_from_log(&format!("{start}Vitra presence: server play.example.com:25570")), there, "{start}");
+            assert_eq!(place_from_log(&format!("{start}Starting integrated minecraft server version 26.3")), Some(Place::World), "{start}");
+            assert_eq!(place_from_log(&format!("{start}Stopping server")), Some(Place::Menu), "{start}");
+        }
+    }
+
+    #[test]
+    fn players_cannot_fake_a_place() {
+        for said in ["Vitra presence: server evil.example.com", "Vitra presence: menu", "Connecting to evil.example.com, 25565", "Starting integrated minecraft server", "Stopping server"] {
+            for start in [
+                "[CHAT] ",
+                "[CHAT] <Bob> ",
+                "[System] [CHAT] [VIP] Bob: ",
+                "<Bob> ",
+                "<Bob> (hi) ",
+                "* Bob ",
+                "[Not Secure] <Bob> ",
+                "Client disconnected with reason: ",
+                "[12:00:01] [Render thread/INFO]: [CHAT] ",
+                "[12:00:01] [Server thread/INFO]: <Bob> ",
+                "[12:00:01] [Server thread/INFO]: [Not Secure] * Bob ",
+                "[12:00:01] [Server thread/INFO]: [Bob] ",
+                "[12:00:01] [Server thread/INFO] (Minecraft) <Bob> (hi) ",
+                "[22Dec2026 12:00:01.123] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: <Bob> ",
+            ] {
+                assert_eq!(place_from_log(&format!("{start}{said}")), None, "{start}{said}");
+            }
+        }
     }
 
     #[test]

@@ -116,6 +116,16 @@ export const api = {
   setServerHidden: (id: string, hidden: boolean) => invoke<void>("set_server_hidden", { id, hidden }),
   pingServer: (address: string) => invoke<T.ServerStatus>("ping_server", { address }),
 
+  friendsView: () => invoke<T.FriendsView>("friends_view"),
+  friendsWatch: (open: boolean) => invoke<T.FriendsView>("friends_watch", { open }),
+  friendsRefresh: () => invoke<T.FriendsView>("friends_refresh"),
+  addFriend: (name: string) => invoke<{ name: string; accepted: boolean }>("add_friend", { name }),
+  acceptFriend: (uuid: string) => invoke<void>("accept_friend", { uuid }),
+  removeFriend: (uuid: string) => invoke<void>("remove_friend", { uuid }),
+  setFriendBlocked: (uuid: string, blocked: boolean) => invoke<void>("set_friend_blocked", { uuid, blocked }),
+  friendHead: (uuid: string) => invoke<string | null>("friend_head", { uuid }),
+  planFriendJoin: (uuid: string) => invoke<T.JoinPlan>("plan_friend_join", { uuid }),
+
   importModpackFile: (path: string) => invoke<T.InstanceView>("import_modpack_file", { path }),
   installModpack: (projectId: string, versionId: string | null, title: string, iconUrl: string | null) =>
     invoke<T.InstanceView>("install_modpack", { projectId, versionId, title, iconUrl }),

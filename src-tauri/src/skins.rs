@@ -378,8 +378,13 @@ fn valid_player_name(name: &str) -> bool {
     (1..=16).contains(&name.len()) && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-#[tauri::command]
-pub async fn find_player_skin(state: State<'_, Arc<AppState>>, name: String) -> Result<FoundSkin> {
+#[derive(Deserialize)]
+pub(crate) struct Lookup {
+    pub id: String,
+    pub name: String,
+}
+
+pub(crate) async fn find_player(state: &AppState, name: &str) -> Result<Lookup> {
     let name = name.trim();
     if !valid_player_name(name) {
         bail!("Player names are 1 to 16 letters, numbers or underscores.");
@@ -391,13 +396,15 @@ pub async fn find_player_skin(state: State<'_, Arc<AppState>>, name: String) -> 
         429 => bail!("Too many lookups in a row. Wait a few seconds and try again."),
         s => bail!("Mojang's player lookup isn't answering right now ({s})."),
     }
-    #[derive(Deserialize)]
-    struct Lookup {
-        id: String,
-        name: String,
-    }
-    let player: Lookup = resp.json().await?;
+    Ok(resp.json().await?)
+}
 
+pub(crate) struct PlayerSkin {
+    pub data_url: String,
+    pub slim: bool,
+}
+
+pub(crate) async fn player_skin(state: &AppState, uuid: &str) -> Result<Option<PlayerSkin>> {
     #[derive(Deserialize)]
     struct Property {
         name: String,
@@ -410,11 +417,11 @@ pub async fn find_player_skin(state: State<'_, Arc<AppState>>, name: String) -> 
     }
     let profile: Profile = state
         .http
-        .get(format!("{SESSION_PROFILE}/{}", player.id))
+        .get(format!("{SESSION_PROFILE}/{uuid}"))
         .send()
         .await?
         .error_for_status()
-        .map_err(|e| crate::error::Error::Msg(format!("Couldn't read {}'s profile: {e}", player.name)))?
+        .map_err(|e| crate::error::Error::Msg(format!("Couldn't read that player's profile: {e}")))?
         .json()
         .await?;
     let textures = profile
@@ -424,16 +431,23 @@ pub async fn find_player_skin(state: State<'_, Arc<AppState>>, name: String) -> 
         .and_then(|p| base64::Engine::decode(&base64::engine::general_purpose::STANDARD, &p.value).ok())
         .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
     let skin = textures.as_ref().map(|t| &t["textures"]["SKIN"]);
-    let Some(url) = skin.and_then(|s| s["url"].as_str()) else {
+    let Some(url) = skin.and_then(|s| s["url"].as_str()) else { return Ok(None) };
+    let slim = skin.and_then(|s| s["metadata"]["model"].as_str()) == Some("slim");
+    let data_url = texture_data_url(state, url).await.ok_or("Couldn't download that skin. Try again in a moment.")?;
+    Ok(Some(PlayerSkin { data_url, slim }))
+}
+
+#[tauri::command]
+pub async fn find_player_skin(state: State<'_, Arc<AppState>>, name: String) -> Result<FoundSkin> {
+    let player = find_player(&state, &name).await?;
+    let Some(skin) = player_skin(&state, &player.id).await? else {
         bail!("{} uses one of Minecraft's default skins.", player.name);
     };
-    let slim = skin.and_then(|s| s["metadata"]["model"].as_str()) == Some("slim");
-    let data_url = texture_data_url(&state, url).await.ok_or("Couldn't download that skin. Try again in a moment.")?;
     Ok(FoundSkin {
         name: player.name,
         source: "player".into(),
-        data_url,
-        model: if slim { "slim" } else { "classic" }.into(),
+        data_url: skin.data_url,
+        model: if skin.slim { "slim" } else { "classic" }.into(),
     })
 }
 

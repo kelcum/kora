@@ -32,6 +32,7 @@ pub struct AppState {
     pub running: Mutex<HashMap<String, RunningGame>>,
     pub launching: Mutex<HashSet<String>>,
     pub presence: crate::presence::Presence,
+    pub friends: crate::friends::Friends,
     pub manifest: tokio::sync::Mutex<Option<(i64, VersionManifest)>>,
     pub auth_cancel: Mutex<Option<tokio::sync::watch::Sender<bool>>>,
 }
@@ -63,6 +64,7 @@ impl AppState {
             running: Mutex::new(HashMap::new()),
             launching: Mutex::new(HashSet::new()),
             presence: Default::default(),
+            friends: Default::default(),
             manifest: tokio::sync::Mutex::new(None),
             auth_cancel: Mutex::new(None),
         }))

@@ -15,6 +15,7 @@ const InstancePage = lazy(() => import("./features/instance/InstancePage"));
 const Memories = lazy(() => import("./features/memories/Memories"));
 const Discover = lazy(() => import("./features/discover/Discover"));
 const Servers = lazy(() => import("./features/servers/Servers"));
+const Friends = lazy(() => import("./features/friends/Friends"));
 const Skins = lazy(() => import("./features/skins/Skins"));
 const Performance = lazy(() => import("./features/performance/Performance"));
 const SettingsPage = lazy(() => import("./features/settings/SettingsPage"));
@@ -54,6 +55,7 @@ function Shell() {
                 {page === "memories" && <Memories />}
                 {page === "discover" && <Discover initialType={params.type} />}
                 {page === "servers" && <Servers />}
+                {page === "friends" && <Friends />}
                 {page === "skins" && <Skins />}
                 {page === "performance" && <Performance />}
                 {page === "settings" && <SettingsPage initialSection={params.section} />}

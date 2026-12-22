@@ -6,6 +6,7 @@ mod cosmetics;
 mod crash;
 mod discord;
 mod error;
+mod friends;
 mod importer;
 mod instances;
 mod java;
@@ -61,6 +62,7 @@ pub fn run() {
             allow_asset_dirs(&state);
             let _ = std::fs::remove_dir_all(state.cache_dir().join("clips"));
             presence::start(state.clone());
+            friends::start(state.clone());
             if !state.settings_loaded() {
                 let st = state.clone();
                 std::thread::spawn(move || {
@@ -103,6 +105,16 @@ pub fn run() {
             servers::remove_server,
             servers::set_server_hidden,
             servers::ping_server,
+            friends::friends_view,
+            friends::friends_watch,
+            friends::friends_refresh,
+            friends::add_friend,
+            friends::accept_friend,
+            friends::remove_friend,
+            friends::set_friend_blocked,
+            friends::friend_head,
+            friends::plan_friend_join,
+            friends::friends_stand_in,
             minecraft::install::list_game_versions,
             minecraft::install::latest_release,
             minecraft::install::install_instance_cmd,
@@ -195,7 +207,7 @@ pub fn run() {
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 if let Some(state) = app.try_state::<Arc<AppState>>() {
-                    tauri::async_runtime::block_on(presence::shutdown(&state));
+                    tauri::async_runtime::block_on(async { tokio::join!(presence::shutdown(&state), friends::shutdown(&state)) });
                 }
             }
         });

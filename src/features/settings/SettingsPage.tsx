@@ -225,6 +225,7 @@ function Launcher({ s, update }: SectionProps) {
             { value: "library", label: "Library" },
             { value: "discover", label: "Discover" },
             { value: "servers", label: "Servers" },
+            { value: "friends", label: "Friends" },
             { value: "skins", label: "Skins" },
           ]}
         />
@@ -267,6 +268,15 @@ function Launcher({ s, update }: SectionProps) {
         }
       >
         <Toggle checked={s.cosmetics} onChange={(v) => update({ cosmetics: v })} />
+      </Field>
+      <Field
+        label="Show friends you're on"
+        description="People you're friends with on KØRA see when you're on and what you're playing. Off: you look offline to them. Uses KØRA's server, api.xan.gripe, which hears nothing about what you play until you have a friend."
+      >
+        <Toggle checked={s.friendsOnline} onChange={(v) => update({ friendsOnline: v })} />
+      </Field>
+      <Field label="Let friends join your server" description="Friends see the server you're on and can join it. Local network addresses are never shared. Off: they just see you're on a server.">
+        <Toggle checked={s.friendsShowServer} onChange={(v) => update({ friendsShowServer: v })} disabled={!s.friendsOnline} />
       </Field>
       <VitraDataField />
       <Field
@@ -749,8 +759,8 @@ function VitraDataField() {
   if (!account) return null;
   return (
     <Field
-      label="Your KØRA cosmetics data"
-      description="Deletes your record on api.xan.gripe: your name and UUID, when you last played on KØRA, your KØRA cape and the capes you uploaded."
+      label="Your KØRA data"
+      description="Deletes your record on api.xan.gripe: your name and UUID, when you last played on KØRA, your KØRA cape, the capes you uploaded, and your friends, requests and blocks."
     >
       <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => setConfirming(true)}>
         Delete
@@ -759,8 +769,8 @@ function VitraDataField() {
         open={confirming}
         danger
         icon={<Trash2 />}
-        title="Delete your KØRA cosmetics data?"
-        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape and uploaded capes. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape.`}
+        title="Delete your KØRA data?"
+        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape, uploaded capes and friends. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape.`}
         confirmLabel="Delete"
         busy={busy}
         onClose={() => setConfirming(false)}
@@ -769,7 +779,7 @@ function VitraDataField() {
           try {
             await api.deleteVitraData();
             forgetAccountData();
-            toast.success("Your KØRA cosmetics data is deleted");
+            toast.success("Your KØRA data is deleted");
             setConfirming(false);
           } catch (e) {
             toast.error("Couldn't delete your data", errorMessage(e));

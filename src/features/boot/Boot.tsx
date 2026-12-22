@@ -66,7 +66,7 @@ export function Boot({ onReady }: { onReady: () => void }) {
         }
 
         const start = settings.startupPage as Page;
-        if (["home", "library", "discover", "servers", "skins", "performance", "settings"].includes(start)) {
+        if (["home", "library", "discover", "servers", "friends", "skins", "performance", "settings"].includes(start)) {
           useNav.setState({ page: start, params: {} });
         }
         const elapsed = performance.now() - started.current;
