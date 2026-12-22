@@ -1,7 +1,8 @@
 import { api, parseError } from "./api";
 import { toast, useDialogs, useInstances } from "./store";
+import type { LaunchOptions } from "./types";
 
-export async function play(instanceId: string, opts: { world?: string | null; server?: string | null; demo?: boolean } = {}) {
+export async function play(instanceId: string, opts: LaunchOptions = {}) {
   try {
     await api.launch(instanceId, opts);
     await useInstances.getState().refresh();

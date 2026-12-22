@@ -1,0 +1,52 @@
+[22Dec2026 05:54:56.137] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 212ms
+[22Dec2026 05:54:56.502] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 12.0.8 (CLIENT in PROD)
+[22Dec2026 05:54:56.502] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: C:\Games\minecraft
+[22Dec2026 05:54:56.597] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 102) in 63ms
+[22Dec2026 05:54:56.597] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[22Dec2026 05:54:56.599] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Games/launcher/libraries/net/neoforged/fancymodloader/loader/12.0.8/loader-12.0.8.jar
+[22Dec2026 05:54:56.606] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[22Dec2026 05:54:59.314] [ForkJoinPool.commonPool-worker-3/ERROR] [net.neoforged.fml.loading.ModSorter/LOADING]: Missing or unsupported mandatory dependencies:
+	Mod ID: 'minecraft', Requested by: 'oldmc', Expected range: '[1.21,1.22)', Actual version: '26.3'
+[22Dec2026 05:54:59.340] [main/ERROR] [net.neoforged.fml.loading.FMLLoader/]: Mod oldmc requires minecraft 1.21 or above, and below 1.22
+Currently, minecraft is 26.3
+
+[22Dec2026 05:54:59.340] [main/ERROR] [net.neoforged.fml.loading.modscan.BackgroundScanHandler/SCAN]: An error occurred scanning file jar(~libraries/net/neoforged/minecraft-client-patched/26.3.0.43-beta/minecraft-client-patched-26.3.0.43-beta.jar)
+java.util.concurrent.CancellationException
+	at java.base/java.util.concurrent.CompletableFuture.cancel(CompletableFuture.java:2552) ~[?:?]
+	at net.neoforged.fml.loading.moddiscovery.ModFile.close(ModFile.java:246) ~[loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.close(FMLLoader.java:239) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.create(FMLLoader.java:415) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Entrypoint.startup(Entrypoint.java:65) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Client.main(Client.java:17) [loader-12.0.8.jar:12.0]
+[22Dec2026 05:54:59.354] [main/ERROR] [net.neoforged.fml.loading.modscan.BackgroundScanHandler/SCAN]: An error occurred scanning file jar(~libraries/net/neoforged/neoforge/26.3.0.43-beta/neoforge-26.3.0.43-beta-universal.jar)
+java.util.concurrent.CancellationException
+	at java.base/java.util.concurrent.CompletableFuture.cancel(CompletableFuture.java:2552) ~[?:?]
+	at net.neoforged.fml.loading.moddiscovery.ModFile.close(ModFile.java:246) ~[loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.close(FMLLoader.java:239) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.create(FMLLoader.java:415) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Entrypoint.startup(Entrypoint.java:65) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Client.main(Client.java:17) [loader-12.0.8.jar:12.0]
+[22Dec2026 05:54:59.355] [background-scan-handler-3/ERROR] [net.neoforged.fml.loading.modscan.Scanner/SCAN]: Exception scanning jar(~libraries/net/neoforged/minecraft-client-patched/26.3.0.43-beta/minecraft-client-patched-26.3.0.43-beta.jar) path com/mojang/blaze3d/framegraph/FrameGraphBuilder$Handle.class
+java.io.IOException: Stream closed
+	at java.base/java.util.zip.InflaterInputStream.ensureOpen(InflaterInputStream.java:85) ~[?:?]
+	at java.base/java.util.zip.InflaterInputStream.read(InflaterInputStream.java:187) ~[?:?]
+	at org.objectweb.asm.ClassReader.readStream(ClassReader.java:323) ~[asm-9.10.1.jar:9.10.1]
+	at org.objectweb.asm.ClassReader.<init>(ClassReader.java:288) ~[asm-9.10.1.jar:9.10.1]
+	at net.neoforged.fml.loading.modscan.Scanner.lambda$scan$0(Scanner.java:31) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.jarcontents.JarFileContents.visitContent(JarFileContents.java:162) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.jarcontents.JarContents.visitContent(JarContents.java:215) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.modscan.Scanner.scan(Scanner.java:27) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.moddiscovery.ModFile.lambda$startScan$0(ModFile.java:160) [loader-12.0.8.jar:12.0]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+[22Dec2026 05:54:59.360] [main/ERROR] [net.neoforged.fml.startup.Entrypoint/]: Failed to start FML: net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Mod oldmc requires minecraft 1.21 or above, and below 1.22
+	  Currently, minecraft is 26.3
+	  
+
+	at net.neoforged.fml.loading.FMLLoader.create(FMLLoader.java:356)
+	at net.neoforged.fml.startup.Entrypoint.startup(Entrypoint.java:65)
+	at net.neoforged.fml.startup.Client.main(Client.java:17)
+
+[22Dec2026 05:54:59.552] [main/ERROR] [net.neoforged.fml.earlydisplay.render.backend.opengl.GlProgram/]: Missing uniform 'tex' in shader 'GlProgram{color@6}'

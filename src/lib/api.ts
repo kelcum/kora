@@ -30,7 +30,7 @@ export const api = {
   listLoaderVersions: (loader: T.Loader, gameVersion: string) =>
     invoke<T.LoaderVersion[]>("list_loader_versions", { loader, gameVersion }),
   listLoaderGameVersions: (loader: T.Loader) => invoke<string[]>("list_loader_game_versions", { loader }),
-  launch: (id: string, options?: { world?: string | null; server?: string | null; demo?: boolean }) => invoke<void>("launch_instance", { id, options }),
+  launch: (id: string, options?: T.LaunchOptions) => invoke<void>("launch_instance", { id, options }),
   stop: (id: string) => invoke<void>("stop_instance", { id }),
   runningInstances: () => invoke<T.RunningInfo[]>("running_instances"),
   injectGameLog: (id: string, text: string) => invoke<void>("inject_game_log", { id, text }),
@@ -135,6 +135,14 @@ export const api = {
   listLogs: (id: string) => invoke<T.LogFile[]>("list_logs", { id }),
   readLog: (id: string, name: string, kind: string) => invoke<string>("read_log", { id, name, kind }),
   readCrashReport: (path: string) => invoke<string>("read_crash_report", { path }),
+  diagnoseCrash: (e: T.GameExit) =>
+    invoke<T.CrashDiagnosis>("diagnose_crash", { instanceId: e.instanceId, crashReport: e.crashReport, tail: e.tail, code: e.code }),
+  turnOffMods: (instanceId: string, mods: T.CrashMod[], cosmetics: boolean, signature: string) =>
+    invoke<void>("turn_off_mods", { instanceId, mods, cosmetics, signature }),
+  turnOnMods: (instanceId: string, keys: string[]) => invoke<void>("turn_on_mods", { instanceId, keys }),
+  takeCrashResults: () => invoke<T.CrashResult[]>("take_crash_results"),
+  findMissingMods: (instanceId: string, ids: string[]) =>
+    invoke<{ id: string; projectId: string; title: string }[]>("find_missing_mods", { instanceId, ids }),
   storageInfo: () => invoke<T.StorageInfo>("storage_info"),
   clearCache: () => invoke<void>("clear_cache"),
 };

@@ -1,0 +1,52 @@
+---- Minecraft Crash Report ----
+// Shall we play a game?
+
+Time: 2026-12-22 05:55:07
+Description: Bootstrap
+
+net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Crashy Mod (crashy) has failed to load correctly
+	  java.lang.IllegalStateException: Crashy could not load its config
+
+	at net.neoforged.fml.ModLoader.waitForFuture(ModLoader.java:253) ~[loader-12.0.8.jar:12.0] {}
+	at net.neoforged.fml.ModLoader.dispatchParallelTask(ModLoader.java:216) ~[loader-12.0.8.jar:12.0] {}
+	at net.neoforged.fml.ModLoader.constructMods(ModLoader.java:124) ~[loader-12.0.8.jar:12.0] {}
+	at net.neoforged.fml.ModLoader.gatherAndInitializeMods(ModLoader.java:101) ~[loader-12.0.8.jar:12.0] {}
+	at TRANSFORMER/neoforge@26.3.0.43-beta/net.neoforged.neoforge.internal.CommonModLoader.begin(CommonModLoader.java:49) ~[neoforge-26.3.0.43-beta-universal.jar:?] {}
+	at TRANSFORMER/neoforge@26.3.0.43-beta/net.neoforged.neoforge.client.loading.ClientModLoader.begin(ClientModLoader.java:55) ~[neoforge-26.3.0.43-beta-universal.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.main.Main.main(Main.java:167) [minecraft-client-patched-26.3.0.43-beta.jar:?] {}
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-12.0.8.jar:12.0] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: main
+Stacktrace:
+	at net.neoforged.fml.ModLoader.waitForFuture(ModLoader.java:253) ~[loader-12.0.8.jar:12.0] {}
+	at net.neoforged.fml.ModLoader.dispatchParallelTask(ModLoader.java:216) ~[loader-12.0.8.jar:12.0] {}
+	at net.neoforged.fml.ModLoader.constructMods(ModLoader.java:124) ~[loader-12.0.8.jar:12.0] {}
+	at net.neoforged.fml.ModLoader.gatherAndInitializeMods(ModLoader.java:101) ~[loader-12.0.8.jar:12.0] {}
+	at TRANSFORMER/neoforge@26.3.0.43-beta/net.neoforged.neoforge.internal.CommonModLoader.begin(CommonModLoader.java:49) ~[neoforge-26.3.0.43-beta-universal.jar:?] {}
+	at TRANSFORMER/neoforge@26.3.0.43-beta/net.neoforged.neoforge.client.loading.ClientModLoader.begin(ClientModLoader.java:55) ~[neoforge-26.3.0.43-beta-universal.jar:?] {}
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Java Version: 25.0.1, Microsoft
+	Memory: 20683752 bytes (19 MiB) / 311427072 bytes (297 MiB) up to 2147483648 bytes (2048 MiB)
+	JVM Flags: 3 total; -Xmx2G -XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump -XX:StackShadowPages=32
+	Backend library: LWJGL version 3.4.3+4
+	Is Modded: Definitely; Client brand changed to 'neoforge'
+	Mod List: 
+		neo-crashy.jar                                    |Crashy Mod                    |crashy                        |1.0.0               |Manifest: 661e2e3e2324bfa534bb96b5d28c008b0eb0f04937545aa5942dff5b2107aabd
+		minecraft-client-patched-26.3.0.43-beta.jar       |Minecraft                     |minecraft                     |26.3                |Manifest: f0ffe80b64898e5052971435b5321150062e1cdd1f5c6b0c5ef8a698de0ccf3b
+		neoforge-26.3.0.43-beta-universal.jar             |NeoForge                      |neoforge                      |26.3.0.43-beta      |Manifest: 4da3219d01c08b3905b261062f9d91b2f82535b7abd28c73a74009613d632118
+	Crash Report UUID: f4b6bb7d-736e-4d60-819b-7b0df32c0e5c
+	Mod List: 
+		neo-crashy.jar                                    |Crashy Mod                    |crashy                        |1.0.0               |Manifest: 661e2e3e2324bfa534bb96b5d28c008b0eb0f04937545aa5942dff5b2107aabd
+		minecraft-client-patched-26.3.0.43-beta.jar       |Minecraft                     |minecraft                     |26.3                |Manifest: f0ffe80b64898e5052971435b5321150062e1cdd1f5c6b0c5ef8a698de0ccf3b
+		neoforge-26.3.0.43-beta-universal.jar             |NeoForge                      |neoforge                      |26.3.0.43-beta      |Manifest: 4da3219d01c08b3905b261062f9d91b2f82535b7abd28c73a74009613d632118
+	Crash Report UUID: 2a88951e-8590-4853-a10a-abdfbd3718de

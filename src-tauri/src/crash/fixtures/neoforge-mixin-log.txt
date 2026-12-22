@@ -1,0 +1,66 @@
+[22Dec2026 05:54:56.141] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 209ms
+[22Dec2026 05:54:56.497] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 12.0.8 (CLIENT in PROD)
+[22Dec2026 05:54:56.497] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: C:\Games\minecraft
+[22Dec2026 05:54:56.596] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 102) in 64ms
+[22Dec2026 05:54:56.596] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[22Dec2026 05:54:56.597] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Games/launcher/libraries/net/neoforged/fancymodloader/loader/12.0.8/loader-12.0.8.jar
+[22Dec2026 05:54:56.606] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[22Dec2026 05:54:59.618] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[22Dec2026 05:55:01.680] [main/ERROR] [oshi.driver.windows.registry.HkeyPerformanceDataUtil/]: Unable to locate English counter names in registry Perflib 009. Counters may need to be rebuilt: 
+com.sun.jna.platform.win32.Win32Exception: The parameter is incorrect.
+	at com.sun.jna.platform.win32.Advapi32Util.registryGetStringArray(Advapi32Util.java:921) ~[jna-platform-5.17.0.jar:5.17.0 (b0)]
+	at com.sun.jna.platform.win32.Advapi32Util.registryGetStringArray(Advapi32Util.java:898) ~[jna-platform-5.17.0.jar:5.17.0 (b0)]
+	at oshi.driver.windows.registry.HkeyPerformanceDataUtil.mapCounterIndicesFromRegistry(HkeyPerformanceDataUtil.java:274) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.driver.windows.registry.HkeyPerformanceDataUtil.<clinit>(HkeyPerformanceDataUtil.java:51) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.driver.windows.registry.ProcessPerformanceData.buildProcessMapFromRegistry(ProcessPerformanceData.java:45) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.windows.WindowsOperatingSystem.queryProcessMapFromRegistry(WindowsOperatingSystem.java:328) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.util.Memoizer$1.get(Memoizer.java:65) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.windows.WindowsOperatingSystem.processMapToList(WindowsOperatingSystem.java:298) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.windows.WindowsOperatingSystem.getProcess(WindowsOperatingSystem.java:292) ~[oshi-core-6.9.0.jar:6.9.0]
+	at oshi.software.os.OperatingSystem.getCurrentProcess(OperatingSystem.java:246) ~[oshi-core-6.9.0.jar:6.9.0]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.lambda$putSoftware$0(SystemReport.java:115) ~[minecraft-client-patched-26.3.0.43-beta.jar:?]
+	at TRANSFORMER/minecraft@26.3/net.minecraft.SystemReport.ignoreErrors(SystemReport.java:120) ~[minecraft-client-patched-26.3.0.43-beta.jar:?]
+[22Dec2026 05:55:07.166] [modloading-worker-0/FATAL] [mixin/]: Mixin apply for mod badmixin failed badmixin.mixins.json:MinecraftMixin from mod badmixin -> net.minecraft.client.Minecraft: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException Critical injection failure: @Inject annotation on onGone could not find any targets matching 'methodThatIsGone' in net/minecraft/client/Minecraft. No refMap loaded. [INJECT_PREPARE Applicator Phase -> badmixin.mixins.json:MinecraftMixin from mod badmixin -> Prepare Injections -> handler$zza000$badmixin$onGone(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -> Parse ->  -> Validate Targets]
+org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure: @Inject annotation on onGone could not find any targets matching 'methodThatIsGone' in net/minecraft/client/Minecraft. No refMap loaded. [INJECT_PREPARE Applicator Phase -> badmixin.mixins.json:MinecraftMixin from mod badmixin -> Prepare Injections -> handler$zza000$badmixin$onGone(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -> Parse ->  -> Validate Targets]
+	at org.spongepowered.asm.mixin.injection.selectors.TargetSelectors.validate(TargetSelectors.java:326) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.readAnnotation(InjectionInfo.java:364) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:340) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:331) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo.<init>(CallbackInjectionInfo.java:48) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62) ~[?:?]
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499) ~[?:?]
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483) ~[?:?]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo$InjectorEntry.create(InjectionInfo.java:196) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.parse(InjectionInfo.java:659) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.transformer.MixinTargetContext.prepareInjections(MixinTargetContext.java:1386) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.prepareInjections(MixinApplicatorStandard.java:811) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+[22Dec2026 05:55:07.169] [modloading-worker-0/ERROR] [net.neoforged.fml.javafmlmod.FMLModContainer/LOADING]: Failed to apply mixin. Mixin Class: test.badmixin.mixin.MinecraftMixin, ModID: badmixin
+org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure: @Inject annotation on onGone could not find any targets matching 'methodThatIsGone' in net/minecraft/client/Minecraft. No refMap loaded. [INJECT_PREPARE Applicator Phase -> badmixin.mixins.json:MinecraftMixin from mod badmixin -> Prepare Injections -> handler$zza000$badmixin$onGone(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -> Parse ->  -> Validate Targets]
+	at org.spongepowered.asm.mixin.injection.selectors.TargetSelectors.validate(TargetSelectors.java:326) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.readAnnotation(InjectionInfo.java:364) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:340) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:331) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo.<init>(CallbackInjectionInfo.java:48) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62) ~[?:?]
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499) ~[?:?]
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483) ~[?:?]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo$InjectorEntry.create(InjectionInfo.java:196) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.parse(InjectionInfo.java:659) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.transformer.MixinTargetContext.prepareInjections(MixinTargetContext.java:1386) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.prepareInjections(MixinApplicatorStandard.java:811) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+[22Dec2026 05:55:07.179] [main/FATAL] [net.neoforged.fml.ModLoader/LOADING]: Failed to wait for future Mod Construction, 1 errors found
+[22Dec2026 05:55:07.396] [main/FATAL] [mixin/]: Mixin apply for mod badmixin failed badmixin.mixins.json:MinecraftMixin from mod badmixin -> net.minecraft.client.Minecraft: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException Critical injection failure: @Inject annotation on onGone could not find any targets matching 'methodThatIsGone' in net/minecraft/client/Minecraft. No refMap loaded. [INJECT_PREPARE Applicator Phase -> badmixin.mixins.json:MinecraftMixin from mod badmixin -> Prepare Injections -> handler$zza000$badmixin$onGone(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -> Parse ->  -> Validate Targets]
+org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure: @Inject annotation on onGone could not find any targets matching 'methodThatIsGone' in net/minecraft/client/Minecraft. No refMap loaded. [INJECT_PREPARE Applicator Phase -> badmixin.mixins.json:MinecraftMixin from mod badmixin -> Prepare Injections -> handler$zza000$badmixin$onGone(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -> Parse ->  -> Validate Targets]
+	at org.spongepowered.asm.mixin.injection.selectors.TargetSelectors.validate(TargetSelectors.java:326) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.readAnnotation(InjectionInfo.java:364) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:340) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.<init>(InjectionInfo.java:331) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo.<init>(CallbackInjectionInfo.java:48) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62) ~[?:?]
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499) ~[?:?]
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483) ~[?:?]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo$InjectorEntry.create(InjectionInfo.java:196) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.injection.struct.InjectionInfo.parse(InjectionInfo.java:659) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.transformer.MixinTargetContext.prepareInjections(MixinTargetContext.java:1386) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+	at org.spongepowered.asm.mixin.transformer.MixinApplicatorStandard.prepareInjections(MixinApplicatorStandard.java:811) ~[sponge-mixin-0.17.4+mixin.0.8.7.jar:0.17.4+mixin.0.8.7]
+[22Dec2026 05:55:07.454] [main/ERROR] [net.neoforged.fml.earlydisplay.render.backend.opengl.GlProgram/]: Missing uniform 'tex' in shader 'GlProgram{color@6}'

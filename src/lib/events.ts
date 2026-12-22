@@ -1,8 +1,8 @@
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { create } from "zustand";
-import { api } from "./api";
-import { formatDuration } from "./format";
+import { api, errorMessage } from "./api";
+import { formatDuration, listNames } from "./format";
 import type { Account, GameExit, LogLine, Memory, Settings, TaskSnapshot } from "./types";
 import { toast, useAccounts, useDialogs, useInstances, useLogs, useNav, useSettings, useTasks, useToasts } from "./store";
 
@@ -41,7 +41,7 @@ function trackActivity() {
   for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) {
     window.addEventListener(ev, onInput, { passive: true });
   }
-  window.addEventListener("focus", () => ((focused = true), onInput()));
+  window.addEventListener("focus", () => ((focused = true), onInput(), showCrashResults()));
   window.addEventListener("blur", () => ((focused = false), updateIdle()));
   window.setInterval(updateIdle, 5000);
 }
@@ -49,6 +49,33 @@ function trackActivity() {
 async function refreshRunning() {
   useInstances.getState().setRunning(await api.runningInstances());
   updateIdle();
+}
+
+async function showCrashResults() {
+  if (minimized || document.hidden || !document.hasFocus()) return;
+  for (const r of await api.takeCrashResults().catch(() => [])) {
+    const names = r.mods.map((m) => m.title);
+    const them = names.length > 1;
+    useToasts.getState().push({
+      kind: "success",
+      title: `${r.instanceName} works without ${listNames(r.cosmetics ? [...names, "KØRA cosmetics"] : names)}`,
+      body: names.length === 0 ? "They come back the next time you play." : `So ${them ? "one of them was" : "that was"} the problem.`,
+      action:
+        names.length === 0
+          ? undefined
+          : {
+              label: them ? "Turn them back on" : "Turn it back on",
+              run: () =>
+                api
+                  .turnOnMods(
+                    r.instanceId,
+                    r.mods.map((m) => m.key),
+                  )
+                  .then(() => toast.info(`${listNames(names)} ${them ? "are" : "is"} on again`))
+                  .catch((e) => toast.error("Couldn't turn it back on", errorMessage(e))),
+            },
+    });
+  }
 }
 
 let wired = false;
@@ -63,6 +90,7 @@ export async function wireEvents() {
   win.onResized(async () => {
     minimized = await win.isMinimized().catch(() => false);
     updateIdle();
+    showCrashResults();
   });
 
   await listen<TaskSnapshot>("task://update", ({ payload: t }) => {
@@ -95,6 +123,7 @@ export async function wireEvents() {
     const s = useSettings.getState().settings;
     const made = newMemories.get(payload.instanceId) ?? [];
     newMemories.delete(payload.instanceId);
+    showCrashResults();
     if (payload.crashed) {
       if (s?.notifications.crashes ?? true) useDialogs.getState().set({ crash: payload });
     } else if (made.length > 0) {
@@ -122,10 +151,12 @@ export async function wireEvents() {
     useMemoryVersion.getState().bump();
   });
   await listen<Memory>("memory://updated", () => useMemoryVersion.getState().bump());
+  await listen("crash://worked", showCrashResults);
   await listen("instances://changed", () => useInstances.getState().refresh());
   await listen<Settings>("settings://changed", ({ payload }) => useSettings.getState().external(payload));
 
   await refreshRunning();
+  showCrashResults();
   for (const t of await api.listTasks()) useTasks.getState().upsert(t);
 }
 

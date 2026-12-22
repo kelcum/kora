@@ -1,0 +1,31 @@
+---- Quilt Loader: Failed to load ----
+Date/Time: 2026/12/22 05:56:09.0137
+Quilt Loader Version: 0.24.0
+
+-- Error 1 --
+
+Hater breaks all versions of innocent, which is present!
+
+- <mods>/hater-1.0.0.jar
+
+
+-- Plugin State --
+
+Cycle number = 1
+Cycle Step = SOLVE
+
+Loaded Plugins (2):
+ - 'quilt_loader' (Builtin)
+ - 'quilted_fabric_loader' (Builtin)
+
+
+
+
+-- Mod Table --
+
+| Mod                      | ID           | Version | Plugin                | Flags | File Hash (SHA-1)                        | File(s)                                                                                       | Sub-File                                    |
+|--------------------------|--------------|---------|-----------------------|-------|------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------------------|
+| Hater                    | hater        | 1.0.0   | quilted_fabric_loader | ..    | 43cc90e640300151f316f5e108262e07f8c5db5c | <mods>\hater-1.0.0.jar                                                                        |                                             |
+| Innocent Mod             | innocent     | 1.0.0   | quilted_fabric_loader | ..    | 7dcb440d05e4a7027ef14f9c1f0cfe540d9f3c5f | <mods>\innocent-1.0.0.jar                                                                     |                                             |
+| Minecraft                | minecraft    | 1.21.1  | quilt_loader          | ..    | 67d4de6d7f95d89bcf5862995fb854ebaec02a34 | <game>\.cache\quilt_loader\remappedJars\minecraft-1.21.1-0.24.0\client-intermediary.jar       | /                                           |
+|--------------------------|--------------|---------|-----------------------|-------|------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------------------|

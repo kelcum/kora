@@ -1,0 +1,17 @@
+[05:53:11] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[05:53:11] [main/INFO]: Mappings not present!
+[05:53:11] [main/WARN]: Mod resolution failed
+[05:53:11] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE libuser 1.0.0 {depends innocent @ [>=2.0.0]}, ROOT_FORCELOAD_SINGLE libuser 1.0.0]
+[05:53:11] [main/INFO]: Reason: [HARD_DEP libuser 1.0.0 {depends innocent @ [>=2.0.0]}]
+[05:53:11] [main/INFO]: Fix: add [], remove [], replace [[innocent 1.0.0] -> add:innocent 2.0.0 ([[2.0.0,∞)])]
+[05:53:11] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+	 - Replace mod 'Innocent Mod' (innocent) 1.0.0 with version 2.0.0 or later.
+More details:
+	 - Mod 'Library User' (libuser) 1.0.0 requires version 2.0.0 or later of mod 'Innocent Mod' (innocent), but only the wrong version is present: 1.0.0!
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:207)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)

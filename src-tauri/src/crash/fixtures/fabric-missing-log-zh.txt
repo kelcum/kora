@@ -1,0 +1,21 @@
+[11:05:17] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[11:05:17] [main/INFO]: Mappings not present!
+[11:05:18] [main/WARN]: Mod resolution failed
+[11:05:18] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE needslib 1.0.0 {depends cloth-config @ [>=20]}, ROOT_FORCELOAD_SINGLE needslib 1.0.0]
+[11:05:18] [main/INFO]: Reason: [HARD_DEP needslib 1.0.0 {depends cloth-config @ [>=20]}, HARD_DEP needslib 1.0.0 {depends modmenu @ [*]}, HARD_DEP oldmc 1.2.0 {depends minecraft @ [~1.20.1]}]
+[11:05:18] [main/INFO]: Fix: add [add:cloth-config 20 ([[20,∞)]), add:modmenu 1 ([(-∞,∞)])], remove [], replace [[minecraft 26.3] -> add:minecraft 1.20.1 ([[1.20.1,1.21-)])]
+[11:05:18] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+确定了一种可能的解决方法，这样做可能会解决你的问题：
+	 - 安装 cloth-config，20 及以上版本。
+	 - 安装 modmenu，任意版本。
+	 - 将 'Minecraft' (minecraft) 26.3 替换为 从 1.20.1（含）到 1.21-（不含）的任意版本。
+更多信息：
+	 - 模组 'Needs A Library' (needslib) 1.0.0 需要 cloth-config 的 20 及以上版本，但没有安装它！
+	 - 模组 'Needs A Library' (needslib) 1.0.0 需要 modmenu 的 任意版本，但没有安装它！
+	 - 模组 'Old Mod' (oldmc) 1.2.0 需要 'Minecraft' (minecraft) 的 从 1.20.1（含）到 1.21-（不含）的任意版本，但已经安装了的版本 26.3 不对！
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:207)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)

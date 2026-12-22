@@ -453,6 +453,13 @@ export interface LogFile {
   size: number;
 }
 
+export interface LaunchOptions {
+  world?: string | null;
+  server?: string | null;
+  demo?: boolean;
+  withoutCosmetics?: boolean;
+}
+
 export interface GameExit {
   instanceId: string;
   code: number | null;
@@ -461,6 +468,50 @@ export interface GameExit {
   crashReport: string | null;
   tail: string[];
   playedSecs: number;
+  options: LaunchOptions;
+}
+
+export interface CrashMod {
+  key: string;
+  title: string;
+}
+
+export interface CrashSuspect extends CrashMod {
+  fileName: string;
+  iconUrl: string | null;
+  localIcon: string | null;
+  confidence: "sure" | "likely" | "maybe";
+  why: string;
+  evidence: string;
+  suggested: boolean;
+  cosmetics: boolean;
+  addsContent: boolean;
+  dependents: (CrashMod & { addsContent: boolean })[];
+}
+
+export interface CrashFix {
+  kind: "disable" | "duplicate" | "cosmetics" | "install" | "enable" | "update" | "memory" | "java";
+  label: string;
+  detail: string;
+  keys: string[];
+  mods: { id: string; title: string }[];
+  memoryMb: number | null;
+}
+
+export interface CrashDiagnosis {
+  suspects: CrashSuspect[];
+  fixes: CrashFix[];
+  hints: string[];
+  ruledOut: { mods: CrashMod[]; cosmetics: boolean; same: boolean; on: boolean }[];
+  signature: string;
+  hasWorlds: boolean;
+}
+
+export interface CrashResult {
+  instanceId: string;
+  instanceName: string;
+  mods: CrashMod[];
+  cosmetics: boolean;
 }
 
 export interface RunningInfo {

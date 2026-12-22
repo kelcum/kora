@@ -1,0 +1,26 @@
+[11:05:17] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[11:05:17] [main/INFO]: Mappings not present!
+[11:05:18] [main/WARN]: Mod resolution failed
+[11:05:18] [main/INFO]: Immediate reason: [NEG_HARD_DEP hater 1.0.0 {breaks innocent @ [*]}, ROOT_FORCELOAD_SINGLE hater 1.0.0, ROOT_FORCELOAD_SINGLE innocent 1.0.0]
+[11:05:18] [main/INFO]: Reason: [NEG_HARD_DEP hater 1.0.0 {breaks innocent @ [*]}, HARD_DEP libuser 1.0.0 {depends innocent @ [>=2.0.0]}, HARD_DEP needslib 1.0.0 {depends cloth-config @ [>=20]}, HARD_DEP needslib 1.0.0 {depends modmenu @ [*]}, HARD_DEP oldmc 1.2.0 {depends minecraft @ [~1.20.1]}]
+[11:05:18] [main/INFO]: Fix: add [add:cloth-config 20 ([[20,∞)]), add:modmenu 1 ([(-∞,∞)])], remove [], replace [[minecraft 26.3] -> add:minecraft 1.20.1 ([[1.20.1,1.21-)]), [innocent 1.0.0] -> add:innocent 2.0.0 ([[2.0.0,∞)]), [hater 1.0.0] -> add:hater 1 ([(-∞,∞)])]
+[11:05:18] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+Hemos encontrado una solución prometedora:
+	 - Instala cloth-config, la versión 20 o posterior.
+	 - Instala modmenu, cualquier versión.
+	 - Cambia 'Minecraft' (minecraft) 26.3 por cualquier versión entre 1.20.1 (incluida) y 1.21- (excluida).
+	 - Cambia el mod 'Innocent Mod' (innocent) 1.0.0 por la versión 2.0.0 o posterior.
+	 - Cambia el mod 'Hater' (hater) 1.0.0 por cualquier versión que sea compatible con:
+		 - innocent, la versión 2.0.0 o posterior
+Dependencias no satisfechas:
+	 - ¡El mod 'Hater' (hater) 1.0.0 no es compatible con cualquier versión de el mod 'Innocent Mod' (innocent), pero tienes una versión coincidente presente : 1.0.0!
+	 - ¡El mod 'Library User' (libuser) 1.0.0 necesita la versión 2.0.0 o posterior de el mod 'Innocent Mod' (innocent), pero sólo tienes una versión incorrecta: 1.0.0!
+	 - ¡El mod 'Needs A Library' (needslib) 1.0.0 necesita la versión 20 o posterior de cloth-config, que no tienes!
+	 - ¡El mod 'Needs A Library' (needslib) 1.0.0 necesita cualquier versión de modmenu, que no tienes!
+	 - ¡El mod 'Old Mod' (oldmc) 1.2.0 necesita cualquier versión entre 1.20.1 (incluida) y 1.21- (excluida) de 'Minecraft' (minecraft), pero sólo tienes una versión incorrecta: 26.3!
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:207)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
