@@ -760,7 +760,7 @@ function VitraDataField() {
   return (
     <Field
       label="Your KØRA data"
-      description="Deletes your record on api.xan.gripe: your name and UUID, when you last played on KØRA, your KØRA cape, the capes you uploaded, and your friends, requests and blocks."
+      description="Deletes your record on api.xan.gripe: your name and UUID, when you last played on KØRA, your KØRA cape, the capes you uploaded, the looks you unlocked, and your friends, requests and blocks."
     >
       <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => setConfirming(true)}>
         Delete
@@ -770,7 +770,7 @@ function VitraDataField() {
         danger
         icon={<Trash2 />}
         title="Delete your KØRA data?"
-        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape, uploaded capes and friends. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape.`}
+        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape, uploaded capes, unlocked looks and friends. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape. Looks you earned on this PC come back with it.`}
         confirmLabel="Delete"
         busy={busy}
         onClose={() => setConfirming(false)}

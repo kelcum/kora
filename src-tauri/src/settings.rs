@@ -193,6 +193,7 @@ pub fn save_settings(state: State<'_, Arc<AppState>>, settings: Settings) -> Res
     }
     state.replace_settings(settings.clone())?;
     state.presence.poke();
+    crate::unlocks::poke();
     if dir_changed {
         crate::allow_asset_dirs(&state);
     }

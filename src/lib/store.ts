@@ -11,6 +11,7 @@ import type {
   RunningInfo,
   Settings,
   TaskSnapshot,
+  UnlockStatus,
 } from "./types";
 
 let saveTimer: number | undefined;
@@ -160,6 +161,28 @@ export const useFriends = create<FriendStore>((set) => ({
   set: (view) => set({ view }),
 }));
 
+interface UnlockStore {
+  status: UnlockStatus | null;
+  heard: number;
+  worn: number;
+  load: (refresh?: boolean) => Promise<void>;
+  set: (status: UnlockStatus) => void;
+  wore: () => void;
+}
+
+export const useUnlocks = create<UnlockStore>((set, get) => ({
+  status: null,
+  heard: 0,
+  worn: 0,
+  load: async (refresh = false) => {
+    const heard = get().heard;
+    const status = await api.unlockStatus(refresh);
+    if (get().heard === heard) set({ status });
+  },
+  set: (status) => set((s) => ({ status, heard: s.heard + 1 })),
+  wore: () => set((s) => ({ worn: s.worn + 1 })),
+}));
+
 const MAX_LINES = 5000;
 
 interface LogStore {
@@ -185,6 +208,8 @@ export interface Toast {
   title: string;
   body?: string;
   action?: { label: string; run: () => void };
+  image?: string;
+  duration?: number;
 }
 
 interface ToastStore {
@@ -199,7 +224,7 @@ export const useToasts = create<ToastStore>((set, get) => ({
   push: (t) => {
     const id = ++toastId;
     set((s) => ({ toasts: [...s.toasts.slice(-3), { ...t, id }] }));
-    window.setTimeout(() => get().dismiss(id), t.kind === "error" || t.action ? 9000 : 5000);
+    window.setTimeout(() => get().dismiss(id), t.duration ?? (t.kind === "error" || t.action ? 9000 : 5000));
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));

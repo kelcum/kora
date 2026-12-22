@@ -289,6 +289,26 @@ export interface CosmeticsStatus {
   players: number | null;
 }
 
+export type LookKind = "hat" | "wings" | "aura";
+
+export interface UnlockLook {
+  id: string;
+  kind: LookKind;
+  name: string;
+  how: string;
+  open: boolean;
+  needsMod: boolean;
+}
+
+export interface UnlockStatus {
+  account: string | null;
+  looks: UnlockLook[];
+  news: string[];
+  owner: boolean;
+  known: boolean;
+  checking: boolean;
+}
+
 export interface ProfileView {
   uuid: string;
   name: string;

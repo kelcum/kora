@@ -75,6 +75,8 @@ export const api = {
     invoke<T.VitraCape | null>("set_vitra_cape", { preset: null, image: null, frames: null, delay: null, ...args }),
   vitraLook: (kind: "hat" | "wings" | "aura") => invoke<string | null>("vitra_look", { kind }),
   setVitraLook: (kind: "hat" | "wings" | "aura", id: string | null) => invoke<string | null>("set_vitra_look", { kind, id }),
+  unlockStatus: (refresh: boolean) => invoke<T.UnlockStatus>("unlock_status", { refresh }),
+  unlocksSeen: (account: string, ids: string[]) => invoke<void>("unlocks_seen", { account, ids }),
 
   search: (params: {
     query: string;

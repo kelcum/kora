@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use tauri::path::BaseDirectory;
 use tauri::{Manager, State};
 
-use crate::auth::{self, Identity};
+use crate::auth::{self, Account, Identity};
 use crate::bail;
 use crate::error::{Error, Result};
 use crate::instances::Instance;
@@ -81,7 +81,25 @@ pub(crate) fn forget_token() {
     *GAME_TOKEN.lock().unwrap() = None;
 }
 
-async fn api_error(resp: reqwest::Response) -> Error {
+fn certificates_url() -> String {
+    if cfg!(debug_assertions) && std::env::var("KORA_API").is_ok() {
+        return format!("{}/player/certificates", api());
+    }
+    "https://api.minecraftservices.com/player/certificates".to_string()
+}
+
+pub(crate) async fn account_token(state: &AppState) -> Result<(Account, String)> {
+    if cfg!(debug_assertions)
+        && std::env::var("KORA_API").is_ok()
+        && let Some(account) = auth::active_account(state)
+    {
+        let token = format!("test:{}", account.uuid);
+        return Ok((account, token));
+    }
+    auth::access_token(state).await
+}
+
+pub(crate) async fn api_error(resp: reqwest::Response) -> Error {
     let status = resp.status();
     let msg = resp.json::<Value>().await.ok().and_then(|v| v["error"].as_str().map(String::from));
     Error::Msg(msg.unwrap_or_else(|| format!("KØRA's cape server answered {status}.")))
@@ -103,7 +121,7 @@ struct KeyPair {
 }
 
 async fn proof(state: &AppState, uuid: &str, token: &str, purpose: &str) -> Result<Value> {
-    let resp = state.http.post("https://api.minecraftservices.com/player/certificates").bearer_auth(token).send().await?;
+    let resp = state.http.post(certificates_url()).bearer_auth(token).send().await?;
     if !resp.status().is_success() {
         bail!("Mojang didn't hand out this account's key ({}). Try signing in again.", resp.status());
     }
@@ -185,7 +203,10 @@ pub async fn launch_args(state: &AppState, inst: &Instance, identity: &Identity)
         args.push("-Dvitra.cosmetics.off=true".into());
     } else if !identity.demo {
         match game_token(state, identity).await {
-            Ok(token) => args.push(format!("-Dvitra.cosmetics.token={token}")),
+            Ok(token) => {
+                args.push(format!("-Dvitra.cosmetics.token={token}"));
+                crate::unlocks::resume(state, &identity.uuid);
+            }
             Err(e) => log::warn!("KØRA badge is off for this session: {e}"),
         }
     }
@@ -226,7 +247,7 @@ pub async fn cosmetics_status(state: State<'_, Arc<AppState>>) -> Result<Cosmeti
 
 #[tauri::command]
 pub async fn delete_vitra_data(state: State<'_, Arc<AppState>>) -> Result<()> {
-    let (account, token) = auth::access_token(&state).await?;
+    let (account, token) = account_token(&state).await?;
     let proof = proof(&state, &account.uuid, &token, "delete").await?;
     let resp = state
         .http
@@ -239,6 +260,7 @@ pub async fn delete_vitra_data(state: State<'_, Arc<AppState>>) -> Result<()> {
     }
     forget_token();
     crate::friends::forget(&state, &account.uuid).await;
+    crate::unlocks::forget(&state, &account.uuid);
     Ok(())
 }
 
@@ -250,7 +272,7 @@ pub async fn set_vitra_cape(
     frames: Option<u32>,
     delay: Option<u32>,
 ) -> Result<Option<VitraCape>> {
-    let (account, token) = auth::access_token(&state).await?;
+    let (account, token) = account_token(&state).await?;
     if image.as_ref().is_some_and(|i| i.len() > 2_100_000) {
         bail!("That cape is too big. Keep it under 1.5 MB.");
     }
@@ -304,12 +326,15 @@ pub async fn vitra_look(state: State<'_, Arc<AppState>>, kind: String) -> Result
 #[tauri::command]
 pub async fn set_vitra_look(state: State<'_, Arc<AppState>>, kind: String, id: Option<String>) -> Result<Option<String>> {
     let kind = look_kind(&kind)?;
-    let (account, token) = auth::access_token(&state).await?;
+    let (account, token) = account_token(&state).await?;
     let purpose = match &id {
         Some(id) if id.len() <= 32 && id.bytes().all(|b| b.is_ascii_lowercase()) => format!("{kind}:{id}"),
         Some(_) => bail!("That cosmetic doesn't exist."),
         None => format!("{kind}:remove"),
     };
+    if let Some(id) = &id {
+        crate::unlocks::claim_first(&state, &account, &token, id).await;
+    }
     let proof = proof(&state, &account.uuid, &token, &purpose).await?;
     let mut body = json!({ "name": account.name, "proof": proof });
     body[kind] = json!(id);

@@ -10,10 +10,11 @@ const MAX_CAPE_PIXELS = 256 * 128 * 48;
 const MAX_UPLOADS_PER_DAY = 20;
 const MAX_LOOKUP = 300;
 const LOOKS = {
-  hat: ['crown', 'tophat', 'wizard', 'beanie', 'party', 'halo'],
-  wings: ['angel', 'dragon', 'butterfly', 'fairy'],
-  aura: ['celestial', 'inferno', 'frost', 'void', 'sakura', 'spirit'],
+  hat: ['crown', 'tophat', 'wizard', 'beanie', 'party', 'halo', 'diamond', 'horns'],
+  wings: ['angel', 'dragon', 'butterfly', 'fairy', 'ender', 'netherite'],
+  aura: ['celestial', 'inferno', 'frost', 'void', 'sakura', 'spirit', 'sculk', 'beacon'],
 };
+const LOCKED = { diamond: 'hat', horns: 'hat', ender: 'wings', netherite: 'wings', sculk: 'aura', beacon: 'aura' };
 const UUID_RE = /^[0-9a-f]{32}$/;
 const NAME_RE = /^[A-Za-z0-9_]{1,16}$/;
 const SNOWFLAKE_RE = /^\d{17,20}$/;
@@ -107,6 +108,8 @@ async function route(req, env, ctx, url) {
   if (p === '/v1/me/hat' && m === 'PUT') return setLook(env, 'hat', await body(req, 16384));
   if (p === '/v1/me/wings' && m === 'PUT') return setLook(env, 'wings', await body(req, 16384));
   if (p === '/v1/me/aura' && m === 'PUT') return setLook(env, 'aura', await body(req, 16384));
+  if (p === '/v1/me/unlocks' && m === 'GET') return myUnlocks(env, req);
+  if (p === '/v1/me/unlocks' && m === 'PUT') return addUnlocks(env, req, await body(req, 4096));
   if (p === '/v1/badge-requests' && m === 'POST') return submitBadgeRequest(env, req, await body(req, MAX_BADGE_BODY_BYTES * 2));
   if (p === '/v1/admin/badge-requests' && m === 'GET') return listBadgeRequests(env, req, url);
   if (p === '/v1/badges/hidden' && m === 'GET') return hiddenBadgeUsers(env);
@@ -274,8 +277,8 @@ async function player(env, uuid, own) {
   const aura = r ? lookOf('aura', r) : null;
   if (!own) return json({ cape, hat, wings, aura });
   return r
-    ? { vitra: true, name: r.name, online: Date.now() - r.last_seen < ONLINE_MS, badge: badgeFor(env, r.uuid), cape, hat, wings, aura }
-    : { vitra: false, cape: null, hat: null, wings: null, aura: null };
+    ? { vitra: true, name: r.name, online: Date.now() - r.last_seen < ONLINE_MS, badge: badgeFor(env, r.uuid), cape, hat, wings, aura, unlocked: await unlocksOf(env, r.uuid) }
+    : { vitra: false, cape: null, hat: null, wings: null, aura: null, unlocked: [] };
 }
 
 async function stats(env) {
@@ -354,9 +357,42 @@ async function setLook(env, kind, b) {
   const id = b[kind] == null ? null : String(b[kind]);
   if (id !== null && !LOOKS[kind].includes(id)) throw new HttpError(404, kind === 'hat' ? 'No such hat.' : kind === 'wings' ? 'No such wings.' : 'No such aura.');
   const who = await verifyProof(b.name, b.proof, id ? `${kind}:${id}` : `${kind}:remove`);
+  if (id && LOCKED[id] === kind && !(await unlocksOf(env, who.uuid)).includes(id)) throw new HttpError(403, "You haven't unlocked that yet.");
   await upsertUser(env, who);
   await env.DB.prepare(`UPDATE users SET ${kind} = ?1 WHERE uuid = ?2`).bind(id, who.uuid).run();
   return json(await player(env, who.uuid, true));
+}
+
+async function unlocksOf(env, uuid) {
+  const all = Object.keys(LOCKED);
+  if (isAdmin(env, uuid)) return all;
+  const { results } = await env.DB.prepare('SELECT id FROM unlocks WHERE uuid = ?1').bind(uuid).all();
+  return all.filter(id => results.some(r => r.id === id));
+}
+
+async function unlocksReply(env, uuid) {
+  return json({ unlocked: await unlocksOf(env, uuid), owner: isAdmin(env, uuid) });
+}
+
+async function knownPlayer(env, req) {
+  const claims = await verifyToken(env, bearer(req));
+  if (!claims || !await env.DB.prepare('SELECT 1 FROM users WHERE uuid = ?1').bind(claims.u).first()) throw new HttpError(401, 'Token expired.');
+  return claims.u;
+}
+
+async function myUnlocks(env, req) {
+  return unlocksReply(env, await knownPlayer(env, req));
+}
+
+async function addUnlocks(env, req, b) {
+  const uuid = await knownPlayer(env, req);
+  if (!Array.isArray(b?.ids)) throw new HttpError(400, 'Expected a list of looks.');
+  const ids = [...new Set(b.ids)].filter(id => typeof id === 'string' && Object.hasOwn(LOCKED, id));
+  if (ids.length && !isAdmin(env, uuid)) {
+    const now = Date.now();
+    await env.DB.batch(ids.map(id => env.DB.prepare('INSERT OR IGNORE INTO unlocks (uuid, id, created) VALUES (?1, ?2, ?3)').bind(uuid, id, now)));
+  }
+  return unlocksReply(env, uuid);
 }
 
 function checkPng(bytes) {
@@ -392,6 +428,7 @@ async function deleteMe(env, b) {
     env.DB.prepare('DELETE FROM friend_blocks WHERE uuid = ?1 OR blocked = ?1').bind(who.uuid),
     env.DB.prepare('DELETE FROM friend_sends WHERE uuid = ?1').bind(who.uuid),
     env.DB.prepare('DELETE FROM presence WHERE uuid = ?1').bind(who.uuid),
+    env.DB.prepare('DELETE FROM unlocks WHERE uuid = ?1').bind(who.uuid),
     env.DB.prepare('DELETE FROM users WHERE uuid = ?1').bind(who.uuid),
   ]);
   return json({ deleted: true });

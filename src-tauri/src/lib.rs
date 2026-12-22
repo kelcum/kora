@@ -24,6 +24,7 @@ mod skins;
 mod state;
 mod system;
 mod tasks;
+mod unlocks;
 mod util;
 
 use std::sync::Arc;
@@ -63,6 +64,7 @@ pub fn run() {
             let _ = std::fs::remove_dir_all(state.cache_dir().join("clips"));
             presence::start(state.clone());
             friends::start(state.clone());
+            unlocks::start(state.clone());
             if !state.settings_loaded() {
                 let st = state.clone();
                 std::thread::spawn(move || {
@@ -160,6 +162,8 @@ pub fn run() {
             cosmetics::vitra_look,
             cosmetics::set_vitra_look,
             cosmetics::delete_vitra_data,
+            unlocks::unlock_status,
+            unlocks::unlocks_seen,
             modrinth::modrinth_search,
             modrinth::modrinth_project,
             modrinth::modrinth_versions,
