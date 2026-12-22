@@ -189,6 +189,11 @@
     right: 1px;
   }
 }
+@media (max-width: 1080px) {
+  .topbar:has(.update-pill) .topnav-item:not([aria-current="page"]) {
+    padding: 0 9px;
+  }
+}
 
 .orb-btn {
   position: relative;
@@ -436,6 +441,9 @@
   gap: 10px;
   width: 360px;
   pointer-events: none;
+}
+body:has(> .modal-scrim) .toasts {
+  inset: 20px auto auto 20px;
 }
 .toast {
   display: flex;

@@ -151,9 +151,9 @@ fn mod_target(game_version: &str) -> Option<(&'static str, &'static str)> {
     TARGETS.iter().find(|(.., serves)| serves.contains(&game_version)).map(|(target, loader, _)| (*target, *loader))
 }
 
-fn loader_too_old(inst: &Instance) -> bool {
-    let oldest = mod_target(&inst.game_version).map(|(_, loader)| version_key(loader));
-    inst.loader_version.as_deref().is_some_and(|v| Some(version_key(v)) < oldest)
+fn loader_too_old(game_version: &str, loader_version: Option<&str>) -> bool {
+    let oldest = mod_target(game_version).map(|(_, loader)| version_key(loader));
+    loader_version.is_some_and(|v| Some(version_key(v)) < oldest)
 }
 
 fn mod_jar(state: &AppState, game_version: &str) -> Option<PathBuf> {
@@ -189,7 +189,7 @@ pub async fn launch_args(state: &AppState, inst: &Instance, identity: &Identity)
     if !(settings.cosmetics || settings.memories) || inst.loader != "fabric" {
         return vec![];
     }
-    if loader_too_old(inst) {
+    if loader_too_old(&inst.game_version, inst.loader_version.as_deref()) {
         log::warn!("KØRA cosmetics need a newer Fabric Loader than {} in this instance", inst.loader_version.as_deref().unwrap_or_default());
         return vec![];
     }
@@ -214,8 +214,8 @@ pub async fn launch_args(state: &AppState, inst: &Instance, identity: &Identity)
 }
 
 #[tauri::command]
-pub fn cosmetics_supported(state: State<'_, Arc<AppState>>, loader: String, game_version: String) -> bool {
-    loader == "fabric" && mod_jar(&state, &game_version).is_some()
+pub fn cosmetics_supported(state: State<'_, Arc<AppState>>, loader: String, game_version: String, loader_version: Option<String>) -> bool {
+    loader == "fabric" && !loader_too_old(&game_version, loader_version.as_deref()) && mod_jar(&state, &game_version).is_some()
 }
 
 #[tauri::command]
@@ -249,6 +249,7 @@ pub async fn cosmetics_status(state: State<'_, Arc<AppState>>) -> Result<Cosmeti
 pub async fn delete_vitra_data(state: State<'_, Arc<AppState>>) -> Result<()> {
     let (account, token) = account_token(&state).await?;
     let proof = proof(&state, &account.uuid, &token, "delete").await?;
+    let _no_checks = crate::unlocks::hold().await;
     let resp = state
         .http
         .delete(format!("{}/v1/me", api()))
@@ -381,18 +382,12 @@ mod tests {
 
     #[test]
     fn leaves_instances_with_an_old_loader_alone() {
-        let inst = |game: &str, loader: Option<&str>| Instance {
-            game_version: game.into(),
-            loader: "fabric".into(),
-            loader_version: loader.map(Into::into),
-            ..Default::default()
-        };
-        assert!(loader_too_old(&inst("1.20.1", Some("0.14.9"))));
-        assert!(loader_too_old(&inst("26.4", Some("0.17.3"))));
-        assert!(!loader_too_old(&inst("1.20.1", Some("0.14.21"))));
-        assert!(!loader_too_old(&inst("1.21.1", Some("0.16.14"))));
-        assert!(!loader_too_old(&inst("26.4", Some("0.20.1"))));
-        assert!(!loader_too_old(&inst("26.4", None)));
+        assert!(loader_too_old("1.20.1", Some("0.14.9")));
+        assert!(loader_too_old("26.4", Some("0.17.3")));
+        assert!(!loader_too_old("1.20.1", Some("0.14.21")));
+        assert!(!loader_too_old("1.21.1", Some("0.16.14")));
+        assert!(!loader_too_old("26.4", Some("0.20.1")));
+        assert!(!loader_too_old("26.4", None));
     }
 
     #[test]

@@ -770,7 +770,7 @@ function VitraDataField() {
         danger
         icon={<Trash2 />}
         title="Delete your KØRA data?"
-        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape, uploaded capes, unlocked looks and friends. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape. Looks you earned on this PC come back with it.`}
+        description={`Removes ${account.name}'s record from KØRA's server, including your KØRA cape, uploaded capes, unlocked looks and friends. If badges and capes stay on, a new record is made the next time you play a Fabric instance, without a cape. Opening Friends makes one too. Looks you earned on this PC come back with it.`}
         confirmLabel="Delete"
         busy={busy}
         onClose={() => setConfirming(false)}

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class Goals {
-    public record Goal(String id, AdvancementProgress progress, Card card) {}
+    public record Goal(Object key, String id, AdvancementProgress progress, Card card) {}
 
     public record Card(String frame, Component title, Component description) {}
 
@@ -22,7 +22,7 @@ public final class Goals {
         List<Goal> goals = new ArrayList<>();
         for (Map.Entry<Advancement, AdvancementProgress> e : ((ClientAdvancementsMixin) advancements).vitra$progress().entrySet()) {
             DisplayInfo display = e.getKey().getDisplay();
-            goals.add(new Goal(e.getKey().getId().toString(), e.getValue(),
+            goals.add(new Goal(e.getKey(), e.getKey().getId().toString(), e.getValue(),
                 display == null ? null : new Card(display.getFrame().getName(), display.getTitle(), display.getDescription())));
         }
         return goals;

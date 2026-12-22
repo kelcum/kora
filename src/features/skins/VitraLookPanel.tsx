@@ -98,8 +98,8 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
 
   useEffect(() => {
     setSupported(null);
-    if (instance) api.cosmeticsSupported(instance.loader, instance.gameVersion).then(setSupported).catch(() => setSupported(false));
-  }, [instance?.id, instance?.loader, instance?.gameVersion]);
+    if (instance) api.cosmeticsSupported(instance.loader, instance.gameVersion, instance.loaderVersion).then(setSupported).catch(() => setSupported(false));
+  }, [instance?.id, instance?.loader, instance?.gameVersion, instance?.loaderVersion]);
 
   const pick = (id: string | null) => {
     setChoice(id);
@@ -225,7 +225,8 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
                   <>
                     KØRA {kind === "hat" ? "hats" : kind === "wings" ? "wings" : "auras"} show in <b>Fabric</b>{" "}
                     {COSMETICS_VERSIONS}. {instance.name} is{" "}
-                    {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}.
+                    {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}
+                    {instance.loader === "fabric" && instance.loaderVersion ? `, and its Fabric Loader ${instance.loaderVersion} may be too old` : ""}.
                   </>
                 )}
               </span>

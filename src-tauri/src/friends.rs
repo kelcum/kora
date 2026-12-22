@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use tauri::{Emitter, State};
+use tauri::{Listener, Emitter, State};
 use tokio::sync::{Notify, Semaphore};
 
 use crate::auth::{self, Identity};
@@ -591,7 +591,11 @@ async fn tick(state: &AppState, asked: bool) -> Duration {
 }
 
 pub fn start(state: Arc<AppState>) {
+    let ready = Arc::new(Notify::new());
+    let page = ready.clone();
+    state.app.once("ui://ready", move |_| page.notify_one());
     tauri::async_runtime::spawn(async move {
+        let _ = tokio::time::timeout(Duration::from_secs(10), ready.notified()).await;
         loop {
             let wait = tokio::select! {
                 wait = tick(&state, false) => wait,

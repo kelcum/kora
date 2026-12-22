@@ -12,7 +12,7 @@ use crate::bail;
 use crate::capture;
 use crate::error::{Error, Result};
 use crate::instances::Instance;
-use crate::presence::{place_from_log, Place};
+use crate::presence::{message, place_from_log, Place};
 use crate::state::AppState;
 use crate::util;
 
@@ -328,6 +328,10 @@ pub struct GameInfo {
     pub started_at: i64,
 }
 
+fn from_mod(text: &str) -> &str {
+    if text.contains("[CHAT]") { "" } else { message(text.trim()) }
+}
+
 pub struct Watcher {
     state: Arc<AppState>,
     game: Arc<GameInfo>,
@@ -367,13 +371,14 @@ impl Watcher {
     }
 
     pub fn line(&mut self, text: &str) {
-        if let Some((_, json)) = text.split_once("Vitra moment: ") {
+        let said = from_mod(text);
+        if let Some(json) = said.strip_prefix("Vitra moment: ") {
             if let Ok(report) = serde_json::from_str::<serde_json::Value>(json.trim()) {
                 self.reported(&report);
             }
             return;
         }
-        if text.contains("Vitra moments: ready") {
+        if said == "Vitra moments: ready" {
             self.mod_reports = true;
             return;
         }

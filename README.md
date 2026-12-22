@@ -82,7 +82,8 @@ They work on Minecraft 1.20 to 1.20.1, 1.21 to 1.21.1, 1.21.4 to 1.21.11 and 26.
 - **KØRA badge.** Players using KØRA see a Saturn badge next to each other's names, and each other's capes and looks, in game.
 - **Friends.** Add players by their Minecraft name, see who's on and what they play, and join their server in one click.
 - **Memories.** A picture, and optionally a short clip, of your big moments, like the first diamonds or beating the Ender Dragon, kept automatically
-  as a timeline. Works in every version and modpack, in any game language, with nothing running inside the game.
+  as a timeline. Works in every version and modpack, in any game language. In Fabric, KØRA's own
+  mod adds where it happened, first visits to biomes, and rare mobs.
 
 ## Status
 

@@ -165,6 +165,10 @@ pub fn remembered(state: &AppState, memory: &Memory) {
     poke();
 }
 
+pub async fn hold() -> tokio::sync::MutexGuard<'static, ()> {
+    SYNC.lock().await
+}
+
 pub fn forget(state: &AppState, uuid: &str) {
     change(state, uuid, |p| {
         p.saved.clear();
@@ -246,6 +250,9 @@ async fn check(state: &Arc<AppState>, look: bool) -> Result<()> {
 async fn sync(state: &AppState, account: &Account, token: &str) -> Result<()> {
     let _one_at_a_time = SYNC.lock().await;
     let mut now = progress(state, &account.uuid);
+    if now.paused {
+        return Ok(());
+    }
     if !now.known || now.pending().is_empty() {
         let reply = ask(state, account, token, None).await?;
         now = change(state, &account.uuid, |p| p.learn(reply));

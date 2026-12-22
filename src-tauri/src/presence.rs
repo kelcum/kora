@@ -111,7 +111,7 @@ fn loader_name(loader: &str) -> &str {
     }
 }
 
-fn message(line: &str) -> &str {
+pub(crate) fn message(line: &str) -> &str {
     let mut rest = line.trim_start_matches(|c: char| c.is_ascii_digit() || " -:.,/".contains(c));
     while let Some((_, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
         if let Some(said) = after.strip_prefix(": ") {

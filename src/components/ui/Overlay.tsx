@@ -29,7 +29,14 @@ function giveBackFocus(root: HTMLElement | null, target: HTMLElement | null) {
   if (target?.isConnected) target.focus({ preventScroll: true });
 }
 
+const trail: HTMLElement[] = [];
+window.addEventListener("focusin", (e) => {
+  trail.push(e.target as HTMLElement);
+  if (trail.length > 20) trail.shift();
+});
+
 const layers: symbol[] = [];
+const popovers = new Set<() => void>();
 
 function useLayer(open: boolean, onKey: (e: KeyboardEvent) => void) {
   const handler = useRef(onKey);
@@ -96,15 +103,16 @@ export function Modal({
   useEffect(() => {
     if (!open) return;
     const root = ref.current;
-    const before = document.activeElement as HTMLElement | null;
+    const before = trail.filter((e) => !root?.contains(e));
+    for (const close of popovers) close();
     const t = window.setTimeout(() => {
       if (!root || root.contains(document.activeElement)) return;
-      const el = root.querySelector<HTMLElement>("[data-autofocus], input, button:not([data-modal-close])");
+      const el = [...root.querySelectorAll<HTMLElement>("[data-autofocus], input, button:not([data-modal-close])")].find((e) => !e.matches(":disabled"));
       (el ?? root).focus();
     }, 60);
     return () => {
       window.clearTimeout(t);
-      giveBackFocus(root, before);
+      giveBackFocus(root, before.filter((e) => e.isConnected).pop() ?? null);
     };
   }, [open]);
 
@@ -210,6 +218,12 @@ export function Popover({ anchor, open, onClose, align = "start", width, classNa
     e.preventDefault();
     onClose();
   });
+
+  useEffect(() => {
+    if (!open) return;
+    popovers.add(onClose);
+    return () => void popovers.delete(onClose);
+  }, [open, onClose]);
 
   const shown = open && !!pos;
   useEffect(() => {

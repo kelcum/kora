@@ -68,7 +68,8 @@ export const api = {
   saveFoundSkin: (name: string, model: string, dataUrl: string) => invoke<T.SavedSkin>("save_found_skin", { name, model, dataUrl }),
   optifineCape: () => invoke<string | null>("optifine_cape"),
   openOptifineCapeEditor: () => invoke<void>("open_optifine_cape_editor"),
-  cosmeticsSupported: (loader: string, gameVersion: string) => invoke<boolean>("cosmetics_supported", { loader, gameVersion }),
+  cosmeticsSupported: (loader: string, gameVersion: string, loaderVersion: string | null) =>
+    invoke<boolean>("cosmetics_supported", { loader, gameVersion, loaderVersion }),
   deleteVitraData: () => invoke<void>("delete_vitra_data"),
   cosmeticsStatus: () => invoke<T.CosmeticsStatus>("cosmetics_status"),
   setVitraCape: (args: { preset?: string; image?: string; frames?: number; delay?: number }) =>

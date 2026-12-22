@@ -74,8 +74,8 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
 
   useEffect(() => {
     setSupported(null);
-    if (instance) api.cosmeticsSupported(instance.loader, instance.gameVersion).then(setSupported).catch(() => setSupported(false));
-  }, [instance?.id, instance?.loader, instance?.gameVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (instance) api.cosmeticsSupported(instance.loader, instance.gameVersion, instance.loaderVersion).then(setSupported).catch(() => setSupported(false));
+  }, [instance?.id, instance?.loader, instance?.gameVersion, instance?.loaderVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const capeFor = (c: Choice): AnimatedCape | null => {
     if (c.kind === "upload") return upload;
@@ -231,7 +231,8 @@ export function VitraCapePanel({ previewing, onPreview }: { previewing: boolean;
                 ) : (
                   <>
                     KØRA capes show in <b>Fabric</b> {COSMETICS_VERSIONS}. {instance.name} is{" "}
-                    {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}.
+                    {instance.loader === "vanilla" ? "vanilla" : `${instance.loader} ${instance.gameVersion}`}
+                    {instance.loader === "fabric" && instance.loaderVersion ? `, and its Fabric Loader ${instance.loaderVersion} may be too old` : ""}.
                   </>
                 )}
               </span>

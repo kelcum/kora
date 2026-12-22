@@ -1,4 +1,4 @@
-import { listen } from "@tauri-apps/api/event";
+import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { create } from "zustand";
 import { api, errorMessage } from "./api";
@@ -168,6 +168,7 @@ export async function wireEvents() {
   await useUnlocks.getState().load();
   earned ??= useUnlocks.getState().status;
   useFriends.getState().set(await api.friendsView());
+  await emit("ui://ready");
   await refreshRunning();
   showCrashResults();
   for (const t of await api.listTasks()) useTasks.getState().upsert(t);

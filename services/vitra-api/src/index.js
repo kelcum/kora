@@ -327,8 +327,10 @@ async function storeCape(env, b, owner) {
   if (delay < 20 || delay > 5000) throw new HttpError(400, 'Frame time must be between 20 and 5000 ms.');
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   const id = [...new Uint8Array(hash)].slice(0, 10).map(x => x.toString(16).padStart(2, '0')).join('');
-  await env.DB.prepare('INSERT OR IGNORE INTO capes (id, png, w, h, frames, delay, owner, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
-    .bind(id, bytes.buffer, w, h, frames, delay, owner, Date.now()).run();
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO capes (id, png, w, h, frames, delay, owner, created) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8
+     WHERE ?7 = 'preset' OR EXISTS (SELECT 1 FROM users WHERE uuid = ?7)`
+  ).bind(id, bytes.buffer, w, h, frames, delay, owner, Date.now()).run();
   return id;
 }
 
@@ -423,6 +425,9 @@ async function deleteMe(env, b) {
       `DELETE FROM capes WHERE owner = ?1
          AND id NOT IN (SELECT cape FROM users WHERE cape IS NOT NULL AND uuid != ?1)
          AND id NOT IN (SELECT cape FROM presets)`
+    ).bind(who.uuid),
+    env.DB.prepare(
+      `UPDATE capes SET owner = COALESCE((SELECT uuid FROM users WHERE cape = capes.id AND uuid != ?1 LIMIT 1), 'preset') WHERE owner = ?1`
     ).bind(who.uuid),
     env.DB.prepare('DELETE FROM friends WHERE requester = ?1 OR target = ?1').bind(who.uuid),
     env.DB.prepare('DELETE FROM friend_blocks WHERE uuid = ?1 OR blocked = ?1').bind(who.uuid),

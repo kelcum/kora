@@ -19,8 +19,10 @@ import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,8 +42,8 @@ public final class Moments {
     private static final int QUIET = 5;
 
     private static ClientAdvancements tracked;
-    private static ClientLevel lastLevel;
     private static int quiet;
+    private static final Set<Object> known = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<String, Boolean> done = new HashMap<>();
     private static final Map<String, Set<String>> criteria = new HashMap<>();
     private static final Set<String> sighted = new HashSet<>();
@@ -84,7 +86,6 @@ public final class Moments {
         ClientLevel level = mc.level;
         if (connection == null || player == null || level == null) {
             tracked = null;
-            lastLevel = null;
             return;
         }
         ClientAdvancements advancements = connection.getAdvancements();
@@ -94,20 +95,23 @@ public final class Moments {
             criteria.clear();
             sighted.clear();
         }
-        if (level != lastLevel) {
-            lastLevel = level;
-            quiet = QUIET;
-        } else if (quiet > 0) {
-            quiet--;
-        }
+        if (quiet > 0) quiet--;
         checkAdvancements(advancements, player, level);
         checkMobs(player, level);
     }
 
     private static void checkAdvancements(ClientAdvancements advancements, LocalPlayer player, ClientLevel level) {
         List<JsonObject> found = new ArrayList<>();
-        boolean settled = quiet == 0 && !done.isEmpty();
-        for (Goals.Goal goal : Goals.of(advancements)) {
+        List<Goals.Goal> goals = Goals.of(advancements);
+        if (goals.stream().noneMatch(goal -> known.contains(goal.key()))) {
+            done.clear();
+            criteria.clear();
+            quiet = QUIET;
+        }
+        known.clear();
+        for (Goals.Goal goal : goals) known.add(goal.key());
+        boolean settled = quiet == 0;
+        for (Goals.Goal goal : goals) {
             String id = goal.id();
             boolean now = goal.progress().isDone();
             Boolean before = done.put(id, now);
