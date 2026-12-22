@@ -413,6 +413,15 @@
   flex: none;
   margin-top: 1px;
 }
+.toast-look {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  margin: -2px 0 -2px -4px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .toast--success .toast-icon {
   color: var(--success);
 }

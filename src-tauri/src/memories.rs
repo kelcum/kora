@@ -118,6 +118,8 @@ pub struct Memory {
     pub description: String,
     pub advancement: String,
     pub advancement_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<String>,
     #[serde(default)]
     pub spot: Option<Spot>,
     pub favorite: bool,
@@ -460,6 +462,7 @@ impl Watcher {
             description: found.description,
             advancement: found.advancement,
             advancement_id: found.advancement_id,
+            account: crate::unlocks::account_of(&self.state, &self.game.player),
             spot: found.spot,
             favorite: false,
             image: None,
@@ -476,6 +479,7 @@ impl Watcher {
             let id = match saved {
                 Ok(Ok(memory)) => {
                     let id = memory.id.clone();
+                    crate::unlocks::remembered(&state, &memory);
                     let _ = state.app.emit("memory://added", memory);
                     id
                 }
@@ -587,7 +591,7 @@ fn open_world(game_dir: &Path, since: i64) -> Option<String> {
     best.map(|(_, name)| name)
 }
 
-fn dir(state: &AppState) -> PathBuf {
+pub(crate) fn dir(state: &AppState) -> PathBuf {
     state.data_dir().join("memories")
 }
 
@@ -641,7 +645,7 @@ fn load(state: &AppState, id: &str) -> Result<Memory> {
     Ok(with_files(&dir, memory))
 }
 
-fn all(dir: &Path) -> Vec<Memory> {
+pub(crate) fn all(dir: &Path) -> Vec<Memory> {
     let mut out: Vec<Memory> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
@@ -830,6 +834,7 @@ mod tests {
             description: String::new(),
             advancement: String::new(),
             advancement_id: None,
+            account: None,
             spot: None,
             favorite,
             image: None,

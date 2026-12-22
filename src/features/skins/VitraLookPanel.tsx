@@ -1,14 +1,13 @@
-import { Check, Crown, Feather, Sparkles } from "lucide-react";
+import { Award, Check, Crown, Feather, Lock, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../../components/ui/Button";
 import { Notice, Skeleton } from "../../components/ui/Feedback";
 import { api, errorMessage } from "../../lib/api";
-import { toast, useActiveAccount, useSelectedInstance, useSettings } from "../../lib/store";
+import { toast, useActiveAccount, useSelectedInstance, useSettings, useUnlocks } from "../../lib/store";
+import type { LookKind as Kind } from "../../lib/types";
 import { HATS, hatThumb, type HatDef } from "./hats";
 import { WINGS, wingsThumb } from "./wings";
 import { AURAS, auraThumb } from "./auras";
-
-type Kind = "hat" | "wings" | "aura";
 
 const KINDS: Record<
   Kind,
@@ -69,6 +68,15 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [supported, setSupported] = useState<boolean | null>(null);
+  const unlocks = useUnlocks((s) => s.status);
+  const worn = useUnlocks((s) => s.worn);
+  const memories = useSettings((s) => s.settings?.memories ?? true);
+  const update = useSettings((s) => s.update);
+  const known = unlocks?.known ?? false;
+  const gate = (id: string | null) => unlocks?.looks.find((l) => l.kind === kind && l.id === id);
+  const closed = (id: string | null) => gate(id)?.open === false;
+  const earned = (id: string | null) => gate(id)?.open === true && !unlocks?.owner;
+  const chosen = gate(choice);
 
   useEffect(() => {
     setApplied(undefined);
@@ -85,7 +93,7 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
         setApplied(null);
         setError(errorMessage(e));
       });
-  }, [account?.uuid, kind]);
+  }, [account?.uuid, kind, worn]);
 
   useEffect(() => {
     setSupported(null);
@@ -140,9 +148,18 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
               {applied === null && <span className="cape-active" />}
             </button>
             {k.items.map((d) => (
-              <button key={d.id} className="hat-choice" aria-pressed={choice === d.id} onClick={() => pick(d.id)} data-tip={d.name}>
+              <button
+                key={d.id}
+                className={`hat-choice ${known && closed(d.id) ? "hat-choice--locked" : ""}`}
+                aria-pressed={choice === d.id}
+                aria-label={known && closed(d.id) ? `${d.name}, locked` : d.name}
+                onClick={() => pick(d.id)}
+                data-tip={d.name}
+              >
                 <LookThumb def={d} thumb={k.thumb} />
                 {applied === d.id && <span className="cape-active" />}
+                {known && closed(d.id) && <Lock className="look-mark" />}
+                {earned(d.id) && <Award className="look-mark look-mark--earned" />}
               </button>
             ))}
           </div>
@@ -150,19 +167,46 @@ export function VitraLookPanel({ kind, onShow }: { kind: Kind; onShow: (def: Hat
           <div className="row">
             <span className="t-faint grow" style={{ fontSize: 12.5 }}>
               {choice ? byId(choice)?.name : k.none}
-              {changed ? " · not applied yet" : ""}
+              {changed && !closed(choice) ? " · not applied yet" : ""}
+              {earned(choice) && (
+                <span className="look-earned">
+                  <Award /> Earned
+                </span>
+              )}
             </span>
-            <Button
-              size="sm"
-              variant={changed ? "primary" : "default"}
-              disabled={!changed || !account}
-              loading={saving}
-              onClick={apply}
-              icon={changed ? undefined : <Check />}
-            >
-              {!account ? "Sign in to wear it" : changed ? "Apply" : "Applied"}
-            </Button>
+            {changed && chosen && !chosen.open ? (
+              <span className="look-how">
+                {known && <Lock />}
+                {known ? chosen.how : unlocks?.checking ? "Checking if you've earned it…" : "Couldn't check if you've earned it"}
+              </span>
+            ) : (
+              <Button
+                size="sm"
+                variant={changed ? "primary" : "default"}
+                disabled={!changed || !account}
+                loading={saving}
+                onClick={apply}
+                icon={changed ? undefined : <Check />}
+              >
+                {!account ? "Sign in to wear it" : changed ? "Apply" : "Applied"}
+              </Button>
+            )}
           </div>
+
+          {known && memories && chosen?.needsMod && !chosen.open && (
+            <span className="t-faint" style={{ fontSize: 12.5 }}>
+              KØRA only spots mobs in Fabric 26.3 instances.
+            </span>
+          )}
+
+          {known && !memories && unlocks?.looks.some((l) => l.kind === kind && !l.open) && (
+            <div className="of-ingame">
+              <span className="grow">Memories are off, so you can't unlock anything new.</span>
+              <Button size="sm" onClick={() => update({ memories: true })}>
+                Turn on
+              </Button>
+            </div>
+          )}
 
           {instance && (
             <div className={`of-ingame ${enabled && supported ? "of-ingame--on" : ""}`}>

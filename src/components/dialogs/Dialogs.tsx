@@ -282,7 +282,7 @@ function Toasts() {
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
               onClick={() => dismiss(t.id)}
             >
-              <Icon className="toast-icon" />
+              {t.image ? <img className="toast-look" src={t.image} alt="" draggable={false} /> : <Icon className="toast-icon" />}
               <div className="grow">
                 <div className="toast-title">{t.title}</div>
                 {t.body && <div className="toast-body">{t.body}</div>}

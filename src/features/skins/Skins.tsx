@@ -10,7 +10,7 @@ import { Menu, Modal } from "../../components/ui/Overlay";
 import { api, errorMessage, parseError } from "../../lib/api";
 import { forgetAccountData } from "../../lib/cache";
 import { useContentVersion } from "../../lib/events";
-import { toast, useAccounts, useActiveAccount, useDialogs, useSelectedInstance, useSettings } from "../../lib/store";
+import { toast, useAccounts, useActiveAccount, useDialogs, useSelectedInstance, useSettings, useUnlocks } from "../../lib/store";
 import type { FoundSkin, ProfileView, SavedSkin } from "../../lib/types";
 import { defaultSkin, SkinViewer3D, type AnimationKind, type ViewAngle } from "./SkinViewer3D";
 import type { AnimatedCape } from "./vitraCape";
@@ -85,6 +85,7 @@ export default function Skins() {
   useEffect(() => {
     setProfile(null);
     setProfileError(null);
+    useUnlocks.getState().load(true).catch(() => {});
     if (!account) return;
     api
       .getProfile()

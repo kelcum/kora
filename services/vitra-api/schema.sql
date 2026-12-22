@@ -22,6 +22,13 @@ CREATE TABLE IF NOT EXISTS capes (
 
 CREATE INDEX IF NOT EXISTS capes_owner ON capes (owner, created);
 
+CREATE TABLE IF NOT EXISTS unlocks (
+  uuid    TEXT NOT NULL,
+  id      TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY (uuid, id)
+);
+
 CREATE TABLE IF NOT EXISTS presets (
   slug  TEXT PRIMARY KEY,
   name  TEXT NOT NULL,
