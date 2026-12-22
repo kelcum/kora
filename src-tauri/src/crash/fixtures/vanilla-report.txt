@@ -1,0 +1,39 @@
+---- Minecraft Crash Report ----
+// Everything's going to plan. No, really, that was supposed to happen.
+
+Time: 2026-12-20 21:33:10
+Description: Rendering entity in world
+
+java.lang.IllegalStateException: Already tesselating!
+	at knot//com.mojang.blaze3d.vertex.BufferBuilder.begin(BufferBuilder.java:91)
+	at knot//net.minecraft.client.renderer.MultiBufferSource$BufferSource.getBuffer(MultiBufferSource.java:58)
+	at knot//net.minecraft.client.renderer.entity.LivingEntityRenderer.render(LivingEntityRenderer.java:140)
+	at knot//net.minecraft.client.renderer.entity.EntityRenderDispatcher.render(EntityRenderDispatcher.java:164)
+	at knot//net.minecraft.client.renderer.LevelRenderer.renderLevel(LevelRenderer.java:1206)
+	at knot//net.minecraft.client.renderer.GameRenderer.renderLevel(GameRenderer.java:1085)
+	at knot//net.minecraft.client.renderer.GameRenderer.render(GameRenderer.java:816)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1219)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java:801)
+	at knot//net.minecraft.client.main.Main.main(Main.java:237)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:480)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Entity being rendered --
+Details:
+	Entity Type: minecraft:cow (net.minecraft.world.entity.animal.Cow)
+	Entity Name: Cow
+
+-- System Details --
+Details:
+	Minecraft Version: 1.20.1
+	Fabric Mods: 
+		innocent: Innocent Mod 1.0.0
+		crashy: Crashy Mod 1.0.0
+	Backend library: LWJGL version 3.3.1 SNAPSHOT
+	Backend API: NVIDIA GeForce GPU/PCIe/SSE2 GL version 3.2.0 NVIDIA 551.23, NVIDIA Corporation
+	GL Caps: Using framebuffer using OpenGL 3.2

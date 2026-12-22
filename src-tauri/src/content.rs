@@ -192,6 +192,18 @@ fn local_mod_metadata(state: &AppState, path: &Path, sha1: &str) -> (Option<Stri
     (name, version, icon)
 }
 
+pub fn mod_icon(state: &AppState, path: &Path) -> Option<String> {
+    let size = std::fs::metadata(path).ok()?.len();
+    if size > 64 * 1024 * 1024 {
+        return None;
+    }
+    local_mod_metadata(state, path, &util::sha1_file(path).ok()?).2
+}
+
+pub fn mod_files(game_dir: &Path) -> Vec<(String, PathBuf, bool)> {
+    scan_folder(game_dir, "mods").into_iter().map(|f| (f.key, f.path, f.enabled)).collect()
+}
+
 pub async fn refresh(state: &AppState, inst: &Instance, folder: &str) -> Result<Vec<ContentItem>> {
     let game_dir = instances::game_dir(state, inst);
     let found = scan_folder(&game_dir, folder);
@@ -325,13 +337,15 @@ fn locate(game_dir: &Path, key: &str) -> Result<(PathBuf, bool)> {
     bail!("{base} is no longer in the instance folder.")
 }
 
-#[tauri::command]
-pub fn set_content_enabled(state: State<'_, Arc<AppState>>, id: String, key: String, enabled: bool) -> Result<()> {
-    let inst = instances::load(&state, &id)?;
-    let game_dir = instances::game_dir(&state, &inst);
-    let (path, is_enabled) = locate(&game_dir, &key)?;
+pub fn is_off(game_dir: &Path, key: &str) -> bool {
+    locate(game_dir, key).is_ok_and(|(_, enabled)| !enabled)
+}
+
+pub fn switch(state: &AppState, inst: &Instance, key: &str, enabled: bool) -> Result<bool> {
+    let game_dir = instances::game_dir(state, inst);
+    let (path, is_enabled) = locate(&game_dir, key)?;
     if is_enabled == enabled {
-        return Ok(());
+        return Ok(false);
     }
     let (folder, base) = key.split_once('/').unwrap();
     let target = if enabled {
@@ -339,8 +353,17 @@ pub fn set_content_enabled(state: State<'_, Arc<AppState>>, id: String, key: Str
     } else {
         game_dir.join(folder).join(format!("{base}.disabled"))
     };
+    if target.is_file() && util::sha1_file(&target)? != util::sha1_file(&path)? {
+        bail!("A different {base} is already turned off. Rename or delete that one in the {folder} folder first.");
+    }
     std::fs::rename(path, target)?;
-    Ok(())
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn set_content_enabled(state: State<'_, Arc<AppState>>, id: String, key: String, enabled: bool) -> Result<()> {
+    let inst = instances::load(&state, &id)?;
+    switch(&state, &inst, &key, enabled).map(|_| ())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

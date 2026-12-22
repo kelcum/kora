@@ -19,12 +19,13 @@ use crate::settings;
 use crate::state::{AppState, RunningGame, USER_AGENT};
 use crate::util;
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct LaunchOptions {
     pub world: Option<String>,
     pub server: Option<String>,
     pub demo: bool,
+    pub without_cosmetics: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -53,6 +54,7 @@ pub struct GameExit {
     pub crash_report: Option<String>,
     pub tail: Vec<String>,
     pub played_secs: u64,
+    pub options: LaunchOptions,
 }
 
 pub fn preset_flags(preset: &str, java_major: u32) -> Vec<String> {
@@ -351,7 +353,7 @@ fn write_launch_record(state: &AppState, inst: &Instance, java: &Path, args: &[S
     let _ = util::write_atomic(&path, out.as_bytes());
 }
 
-fn newest_crash_report(game_dir: &Path, since_ms: i64) -> Option<PathBuf> {
+pub fn newest_crash_report(game_dir: &Path, since_ms: i64) -> Option<PathBuf> {
     let dir = game_dir.join("crash-reports");
     let mut best: Option<(i64, PathBuf)> = None;
     for e in std::fs::read_dir(dir).ok()?.flatten() {
@@ -441,7 +443,7 @@ pub async fn launch(state: Arc<AppState>, id: String, opts: LaunchOptions) -> Re
         let inst = instances::load(&state, &id)?;
         task.stage("Starting Minecraft", false);
         let mut args = build_command(&state, &inst, &installed, &identity, &opts)?;
-        let cosmetics = crate::cosmetics::launch_args(&state, &inst, &identity).await;
+        let cosmetics = if opts.without_cosmetics { vec![] } else { crate::cosmetics::launch_args(&state, &inst, &identity).await };
         if let Some(at) = installed.version.main_class.as_ref().and_then(|m| args.iter().position(|a| a == m)) {
             args.splice(at..at, cosmetics);
         }
@@ -471,6 +473,7 @@ pub async fn launch(state: Arc<AppState>, id: String, opts: LaunchOptions) -> Re
     state.presence.game_started(&inst, started_at);
     let _ = state.app.emit("game://started", serde_json::json!({ "instanceId": id, "pid": pid }));
     set_window_for_game(&state, true);
+    crate::crash::game_started(state.clone(), id.clone(), pid, started_at, opts.without_cosmetics);
 
     if let Some(out) = child.stdout.take() {
         let tx = tx.clone();
@@ -594,7 +597,9 @@ pub async fn launch(state: Arc<AppState>, id: String, opts: LaunchOptions) -> Re
             crash_report: report.map(|p| p.to_string_lossy().to_string()),
             tail: if crashed { tail } else { vec![] },
             played_secs,
+            options: opts,
         };
+        crate::crash::game_ended(&st, &exit, &game_dir, started_at);
         set_window_for_game(&st, false);
         let _ = st.app.emit("game://exited", exit);
     });

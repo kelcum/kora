@@ -1,0 +1,38 @@
+[22Dec2026 05:54:56.137] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 213ms
+[22Dec2026 05:54:56.506] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 12.0.8 (CLIENT in PROD)
+[22Dec2026 05:54:56.506] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: C:\Games\minecraft
+[22Dec2026 05:54:56.596] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 102) in 59ms
+[22Dec2026 05:54:56.597] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[22Dec2026 05:54:56.597] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - C:/Games/launcher/libraries/net/neoforged/fancymodloader/loader/12.0.8/loader-12.0.8.jar
+[22Dec2026 05:54:56.604] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[22Dec2026 05:54:57.696] [ForkJoinPool.commonPool-worker-17/ERROR] [net.neoforged.fml.loading.ModSorter/LOADING]: Missing or unsupported mandatory dependencies:
+	Mod ID: 'geckolib', Requested by: 'needslib', Expected range: '[4.2,)', Actual version: '[MISSING]'
+[22Dec2026 05:54:57.725] [main/ERROR] [net.neoforged.fml.loading.FMLLoader/]: Mod needslib requires geckolib 4.2 or above
+Currently, geckolib is not installed
+
+[22Dec2026 05:54:57.726] [main/ERROR] [net.neoforged.fml.loading.modscan.BackgroundScanHandler/SCAN]: An error occurred scanning file jar(~libraries/net/neoforged/minecraft-client-patched/26.3.0.43-beta/minecraft-client-patched-26.3.0.43-beta.jar)
+java.util.concurrent.CancellationException
+	at java.base/java.util.concurrent.CompletableFuture.cancel(CompletableFuture.java:2552) ~[?:?]
+	at net.neoforged.fml.loading.moddiscovery.ModFile.close(ModFile.java:246) ~[loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.close(FMLLoader.java:239) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.create(FMLLoader.java:415) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Entrypoint.startup(Entrypoint.java:65) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Client.main(Client.java:17) [loader-12.0.8.jar:12.0]
+[22Dec2026 05:54:57.736] [main/ERROR] [net.neoforged.fml.loading.modscan.BackgroundScanHandler/SCAN]: An error occurred scanning file jar(~libraries/net/neoforged/neoforge/26.3.0.43-beta/neoforge-26.3.0.43-beta-universal.jar)
+java.util.concurrent.CancellationException
+	at java.base/java.util.concurrent.CompletableFuture.cancel(CompletableFuture.java:2552) ~[?:?]
+	at net.neoforged.fml.loading.moddiscovery.ModFile.close(ModFile.java:246) ~[loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.close(FMLLoader.java:239) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.loading.FMLLoader.create(FMLLoader.java:415) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Entrypoint.startup(Entrypoint.java:65) [loader-12.0.8.jar:12.0]
+	at net.neoforged.fml.startup.Client.main(Client.java:17) [loader-12.0.8.jar:12.0]
+[22Dec2026 05:54:57.743] [main/ERROR] [net.neoforged.fml.startup.Entrypoint/]: Failed to start FML: net.neoforged.fml.ModLoadingException: Loading errors encountered:
+	- Mod needslib requires geckolib 4.2 or above
+	  Currently, geckolib is not installed
+	  
+
+	at net.neoforged.fml.loading.FMLLoader.create(FMLLoader.java:356)
+	at net.neoforged.fml.startup.Entrypoint.startup(Entrypoint.java:65)
+	at net.neoforged.fml.startup.Client.main(Client.java:17)
+
+[22Dec2026 05:54:57.869] [main/ERROR] [net.neoforged.fml.earlydisplay.render.backend.opengl.GlProgram/]: Missing uniform 'tex' in shader 'GlProgram{color@6}'

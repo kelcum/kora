@@ -1,0 +1,61 @@
+---- Minecraft Crash Report ----
+// Don't do that.
+
+Time: 2026-12-22 05:53:59
+Description: Unexpected error
+
+java.lang.NullPointerException: Cannot invoke "Object.toString()" because "<local2>" is null
+	at knot//net.minecraft.client.Minecraft.handler$zza000$ticker-test$onTick(Minecraft.java:3171)
+	at knot//net.minecraft.client.Minecraft.tick(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1255)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java:967)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Render thread
+Stacktrace:
+	at knot//net.minecraft.client.Minecraft.handler$zza000$ticker-test$onTick(Minecraft.java:3171)
+
+-- Uptime --
+Details:
+	JVM uptime: 15.522s
+	Wall uptime: 6.402s
+	High-res time: 6.041s
+	Client ticks: 21 ticks / 1.050s
+Stacktrace:
+	at knot//net.minecraft.client.Minecraft.fillReport(Minecraft.java:2540)
+	at knot//net.minecraft.client.Minecraft.emergencySaveAndCrash(Minecraft.java:1011)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java:991)
+	at knot//net.minecraft.client.main.Main.main(Main.java:292)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+
+-- Window --
+Details:
+	Error section: Pre render
+
+-- Last reload --
+Details:
+	Reload number: 1
+	Reload reason: initial
+	Finished: Yes
+	Packs: vanilla, vanilla
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Java Version: 25.0.1, Microsoft
+	Memory: 76388144 bytes (72 MiB) / 346030080 bytes (330 MiB) up to 2147483648 bytes (2048 MiB)
+	JVM Flags: 1 total; -Xmx2G
+	Backend library: LWJGL version 3.4.3-snapshot
+	Graphics Backend: OpenGL
+	Is Modded: Definitely; Client brand changed to 'fabric'

@@ -109,6 +109,122 @@
   background: rgb(255 255 255 / 0.6);
 }
 
+.culprits {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.culprit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+}
+.culprit.glass-inset {
+  padding: 18px;
+  border-radius: var(--r-lg);
+}
+.culprit--lead {
+  align-items: flex-start;
+  padding: 12px;
+}
+.culprit--lead .content-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+.culprit--lead > input {
+  margin-top: 18px;
+}
+.culprit input,
+.crash-check input {
+  flex: none;
+  accent-color: var(--accent);
+}
+.culprit-title {
+  font-weight: 600;
+}
+.culprit--lead .culprit-title {
+  font-size: var(--fs-lg);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.culprit-says {
+  font-weight: 450;
+  color: var(--text-2);
+}
+.culprit .chip {
+  flex: none;
+}
+.culprit-why {
+  margin-top: 3px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.culprit--lead .culprit-why {
+  font-size: var(--fs-md);
+  color: var(--text-1);
+}
+.culprit-evidence {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.crash-check {
+  gap: 10px;
+  margin-top: 8px;
+  font-weight: 560;
+  cursor: pointer;
+}
+.crash-fix {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.crash-fix-title {
+  font-size: var(--fs-md);
+  font-weight: 560;
+}
+.crash-note {
+  font-size: var(--fs-sm);
+}
+.crash-log-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+.crash-log-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 4px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: 560;
+  color: var(--text-2);
+}
+.crash-log-toggle:hover {
+  color: var(--text-1);
+}
+.crash-log-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--d-1) var(--ease-out);
+}
+.crash-log-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
 .update-notes {
   padding: 14px 16px;
   border-radius: var(--r-md);

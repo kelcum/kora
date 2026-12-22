@@ -1,0 +1,19 @@
+[05:53:11] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[05:53:11] [main/INFO]: Mappings not present!
+[05:53:11] [main/WARN]: Mod resolution failed
+[05:53:11] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE needslib 1.0.0 {depends cloth-config @ [>=20]}, ROOT_FORCELOAD_SINGLE needslib 1.0.0]
+[05:53:11] [main/INFO]: Reason: [HARD_DEP needslib 1.0.0 {depends cloth-config @ [>=20]}, HARD_DEP needslib 1.0.0 {depends modmenu @ [*]}]
+[05:53:11] [main/INFO]: Fix: add [add:cloth-config 20 ([[20,∞)]), add:modmenu 1 ([(-∞,∞)])], remove [], replace []
+[05:53:11] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+	 - Install cloth-config, version 20 or later.
+	 - Install modmenu, any version.
+More details:
+	 - Mod 'Needs A Library' (needslib) 1.0.0 requires version 20 or later of cloth-config, which is missing!
+	 - Mod 'Needs A Library' (needslib) 1.0.0 requires any version of modmenu, which is missing!
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:207)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)

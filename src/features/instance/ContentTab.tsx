@@ -14,12 +14,13 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, IconButton } from "../../components/ui/Button";
+import { ContentIcon } from "../../components/ui/ContentIcon";
 import { SearchInput, Toggle } from "../../components/ui/Controls";
 import { Empty, Notice, Skeleton } from "../../components/ui/Feedback";
 import { Menu, Modal } from "../../components/ui/Overlay";
 import { api, errorMessage } from "../../lib/api";
 import { useContentVersion } from "../../lib/events";
-import { fileSrc, formatBytes, relativeTime } from "../../lib/format";
+import { formatBytes, relativeTime } from "../../lib/format";
 import { toast, useDialogs, useNav } from "../../lib/store";
 import type { ContentItem, InstanceView, TrashItem, UpdateInfo } from "../../lib/types";
 
@@ -265,13 +266,6 @@ export function ModsTab({ instance }: { instance: InstanceView }) {
       <TrashDialog instance={instance} open={trashOpen} onClose={() => setTrashOpen(false)} onRestored={load} />
     </div>
   );
-}
-
-export function ContentIcon({ item }: { item: Pick<ContentItem, "iconUrl" | "localIcon" | "title"> }) {
-  const src = item.iconUrl ?? fileSrc(item.localIcon);
-  const [failed, setFailed] = useState(false);
-  if (src && !failed) return <img className="content-icon" src={src} alt="" loading="lazy" onError={() => setFailed(true)} />;
-  return <div className="content-icon content-icon--empty">{item.title.slice(0, 1).toUpperCase()}</div>;
 }
 
 export function TrashDialog({

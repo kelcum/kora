@@ -1,0 +1,37 @@
+---- Quilt Loader: Failed to load ----
+Date/Time: 2026/12/22 05:56:08.1999
+Quilt Loader Version: 0.24.0
+
+-- Error 1 --
+
+Needs A Library requires any version of modmenu, which is missing!
+
+- <mods>/needslib-1.0.0.jar
+
+
+-- Error 2 --
+
+Needs A Library requires version [20, ∞) of cloth-config, which is missing!
+
+- <mods>/needslib-1.0.0.jar
+
+
+-- Plugin State --
+
+Cycle number = 1
+Cycle Step = SOLVE
+
+Loaded Plugins (2):
+ - 'quilt_loader' (Builtin)
+ - 'quilted_fabric_loader' (Builtin)
+
+
+
+
+-- Mod Table --
+
+| Mod                      | ID           | Version | Plugin                | Flags | File Hash (SHA-1)                        | File(s)                                                                                       | Sub-File                                    |
+|--------------------------|--------------|---------|-----------------------|-------|------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------------------|
+| Minecraft                | minecraft    | 1.21.1  | quilt_loader          | ..    | 67d4de6d7f95d89bcf5862995fb854ebaec02a34 | <game>\.cache\quilt_loader\remappedJars\minecraft-1.21.1-0.24.0\client-intermediary.jar       | /                                           |
+| Needs A Library          | needslib     | 1.0.0   | quilted_fabric_loader | ..    | a3bdd8f8da0204fd08a6c8734d624e2e0b51f190 | <mods>\needslib-1.0.0.jar                                                                     |                                             |
+|--------------------------|--------------|---------|-----------------------|-------|------------------------------------------|-----------------------------------------------------------------------------------------------|---------------------------------------------|

@@ -1,0 +1,18 @@
+[05:53:11] [main/INFO]: Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[05:53:11] [main/INFO]: Mappings not present!
+[05:53:11] [main/WARN]: Mod resolution failed
+[05:53:11] [main/INFO]: Immediate reason: [NEG_HARD_DEP hater 1.0.0 {breaks innocent @ [*]}, ROOT_FORCELOAD_SINGLE hater 1.0.0, ROOT_FORCELOAD_SINGLE innocent 1.0.0]
+[05:53:11] [main/INFO]: Reason: [NEG_HARD_DEP hater 1.0.0 {breaks innocent @ [*]}]
+[05:53:11] [main/INFO]: Fix: add [], remove [], replace [[hater 1.0.0] -> add:hater 1 ([(-∞,∞)])]
+[05:53:11] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+	 - Replace mod 'Hater' (hater) 1.0.0 with any version that is compatible with:
+		 - innocent 1.0.0
+More details:
+	 - Mod 'Hater' (hater) 1.0.0 is incompatible with any version of mod 'Innocent Mod' (innocent), yet a conflicting version is present: 1.0.0!
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:207)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)

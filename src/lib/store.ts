@@ -188,7 +188,7 @@ export const useToasts = create<ToastStore>((set, get) => ({
   push: (t) => {
     const id = ++toastId;
     set((s) => ({ toasts: [...s.toasts.slice(-3), { ...t, id }] }));
-    window.setTimeout(() => get().dismiss(id), t.kind === "error" ? 9000 : 5000);
+    window.setTimeout(() => get().dismiss(id), t.kind === "error" || t.action ? 9000 : 5000);
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));
@@ -214,7 +214,7 @@ interface DialogStore {
   signIn: boolean;
   update: boolean;
   createInstance: boolean | { gameVersion?: string; loader?: string };
-  plan: { plan: InstallPlan; title: string } | null;
+  plan: { plan: InstallPlan; title: string; back?: GameExit } | null;
   demoPrompt: { instanceId: string; world?: string | null; server?: string | null; reason: string } | null;
   set: (patch: Partial<Omit<DialogStore, "set">>) => void;
 }

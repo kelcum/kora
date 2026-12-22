@@ -1,0 +1,41 @@
+---- Minecraft Crash Report ----
+// I'm sorry, Dave.
+
+Time: 2026-12-21 18:02:40
+Description: Mod loading error has occurred
+
+java.lang.Exception: Mod Loading has failed
+	at net.minecraftforge.logging.CrashReportExtender.dumpModLoadingCrashReport(CrashReportExtender.java:60) ~[forge-1.21.1-52.0.28-universal.jar%23150!/:?] {re:classloading}
+	at net.minecraftforge.client.loading.ClientModLoader.completeModLoading(ClientModLoader.java:141) ~[forge-1.21.1-52.0.28-universal.jar%23150!/:?] {re:classloading}
+	at net.minecraft.client.Minecraft.lambda$new$7(Minecraft.java:627) ~[client-1.21.1-20240808.132146-srg.jar%23149!/:?] {re:classloading}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Render thread
+Stacktrace:
+	at net.minecraftforge.logging.CrashReportExtender.dumpModLoadingCrashReport(CrashReportExtender.java:60) ~[forge-1.21.1-52.0.28-universal.jar%23150!/:?] {re:classloading}
+-- MOD oldpets --
+Details:
+	Mod File: /C:/Games/minecraft/mods/oldpets-forge-1.0.3-1.20.1.jar
+	Failure message: Mod oldpets requires minecraft 1.20.1 or above, and below 1.21
+		Currently, minecraft is 1.21.1
+	Mod Version: 1.0.3
+	Mod Issue URL: NOT PROVIDED
+	Exception message: MISSING EXCEPTION MESSAGE
+-- MOD lantern --
+Details:
+	Mod File: /C:/Games/minecraft/mods/lantern-2.0.jar
+	Failure message: Lantern (lantern) has failed to load correctly
+		java.lang.NoClassDefFoundError: net/minecraft/client/gui/GuiComponent
+	Mod Version: 2.0
+	Mod Issue URL: NOT PROVIDED
+	Exception message: java.lang.NoClassDefFoundError: net/minecraft/client/gui/GuiComponent
+Stacktrace:
+	at com.example.lantern.Lantern.<init>(Lantern.java:22) ~[lantern-2.0.jar%23144!/:2.0] {re:classloading}
+-- System Details --
+Details:
+	Minecraft Version: 1.21.1
+	Suspected Mods: NONE

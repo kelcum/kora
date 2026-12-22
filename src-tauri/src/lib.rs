@@ -3,6 +3,7 @@ mod capture;
 mod clips;
 mod content;
 mod cosmetics;
+mod crash;
 mod discord;
 mod error;
 mod importer;
@@ -183,6 +184,11 @@ pub fn run() {
             system::read_crash_report,
             system::storage_info,
             system::clear_cache,
+            crash::diagnose_crash,
+            crash::turn_off_mods,
+            crash::turn_on_mods,
+            crash::take_crash_results,
+            crash::find_missing_mods,
         ])
         .build(tauri::generate_context!())
         .expect("error while running KØRA")

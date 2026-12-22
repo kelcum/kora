@@ -1,0 +1,45 @@
+---- Minecraft Crash Report ----
+// Uh... Did I do that?
+
+Time: 2026-12-21 20:14:02
+Description: Ticking entity
+
+java.lang.NullPointerException: Cannot invoke "software.bernie.geckolib.core.animation.AnimatableManager.getData()" because "manager" is null
+	at software.bernie.geckolib.animatable.GeoEntity.getAnimData(GeoEntity.java:44) ~[geckolib-forge-1.20.1-4.4.4.jar%23210!/:4.4.4] {re:classloading}
+	at com.example.beasts.entity.Mammoth.m_8119_(Mammoth.java:210) ~[beasts-1.4.0.jar%23214!/:1.4.0] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_8647_(ServerLevel.java:693) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at net.minecraft.world.level.Level.m_46653_(Level.java:479) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_184063_(ServerLevel.java:343) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at net.minecraft.world.level.entity.EntityTickList.m_156910_(EntityTickList.java:54) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_8793_(ServerLevel.java:323) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at net.minecraft.server.MinecraftServer.m_5703_(MinecraftServer.java:893) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at net.minecraft.server.MinecraftServer.m_130011_(MinecraftServer.java:661) ~[client-1.20.1-20230612.114412-srg.jar%23232!/:?] {re:classloading}
+	at java.lang.Thread.run(Thread.java:840) ~[?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Suspected Mods: 
+	GeckoLib 4 (geckolib), Version: 4.4.4
+		Issue tracker URL: https://example.com/geckolib/issues
+		at TRANSFORMER/geckolib@4.4.4/software.bernie.geckolib.animatable.GeoEntity.getAnimData(GeoEntity.java:44)
+
+	Beasts (beasts), Version: 1.4.0
+		at TRANSFORMER/beasts@1.4.0/com.example.beasts.entity.Mammoth.m_8119_(Mammoth.java:210)
+Stacktrace:
+	at software.bernie.geckolib.animatable.GeoEntity.getAnimData(GeoEntity.java:44) ~[geckolib-forge-1.20.1-4.4.4.jar%23210!/:4.4.4] {re:classloading}
+-- Entity being ticked --
+Details:
+	Entity Type: beasts:mammoth (com.example.beasts.entity.Mammoth)
+	Entity ID: 312
+	Entity Name: Mammoth
+
+-- System Details --
+Details:
+	Minecraft Version: 1.20.1
+	Mod List: 
+		geckolib-forge-1.20.1-4.4.4.jar                   |GeckoLib 4                    |geckolib                      |4.4.4               |DONE      |Manifest: NOSIGNATURE
+		beasts-1.4.0.jar                                  |Beasts                        |beasts                        |1.4.0               |DONE      |Manifest: NOSIGNATURE
