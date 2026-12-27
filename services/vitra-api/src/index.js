@@ -56,6 +56,8 @@ const ROLES_KEY = 'https://api.xan.gripe/v1/badges/roles';
 const NOW_PLAYING_FRESH_MS = 90 * 1000;
 const NOW_PLAYING_PREVIEW_MS = 10 * 60 * 1000;
 const MAX_NOW_PLAYING_BYTES = 16384;
+const MAX_COVER_BYTES = 2 * 1024 * 1024;
+const COVER_PATH_RE = /^\/v1\/covers\/([0-9a-f]{64})$/;
 
 const MAX_FRIENDS = 200;
 const MAX_OPEN_REQUESTS = 50;
@@ -104,6 +106,8 @@ async function route(req, env, ctx, url) {
   if (p === '/v1/stats' && m === 'GET') return stats(env);
   if (p === '/v1/nowplaying' && m === 'GET') return getNowPlaying(env);
   if (p === '/v1/nowplaying' && m === 'PUT') return putNowPlaying(env, req, await body(req, MAX_NOW_PLAYING_BYTES));
+  if (p === '/v1/nowplaying/cover' && m === 'PUT') return putCover(env, req, url);
+  if (COVER_PATH_RE.test(p) && m === 'GET') return getCover(env, COVER_PATH_RE.exec(p)[1]);
   if (p === '/v1/me/cape' && m === 'PUT') return setCape(env, await body(req));
   if (p === '/v1/me/hat' && m === 'PUT') return setLook(env, 'hat', await body(req, 16384));
   if (p === '/v1/me/wings' && m === 'PUT') return setLook(env, 'wings', await body(req, 16384));
@@ -824,6 +828,39 @@ async function getNowPlaying(env) {
   if (!track || now - updated > NOW_PLAYING_FRESH_MS) return json({ active: false, now }, 200, headers);
   const { preview_at, ...shown } = track;
   return json({ active: true, now, updated, track: shown }, 200, headers);
+}
+
+function coverType(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+  if ([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => bytes[i] === v)) return 'image/png';
+  return null;
+}
+
+async function putCover(env, req, url) {
+  if (!secretMatches(env.NOWPLAYING_KEY || '', bearer(req) || '')) throw new HttpError(403, 'Not allowed.');
+  if (Number(req.headers.get('content-length') || 0) > MAX_COVER_BYTES) throw new HttpError(413, 'Cover too large.');
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.length > MAX_COVER_BYTES) throw new HttpError(413, 'Cover too large.');
+  const contentType = coverType(bytes);
+  if (!contentType) throw new HttpError(400, 'Send a JPEG or PNG.');
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const id = [...digest].map(v => v.toString(16).padStart(2, '0')).join('');
+  if (!await env.BADGE_IMAGES.head(`covers/${id}`)) {
+    await env.BADGE_IMAGES.put(`covers/${id}`, bytes, { httpMetadata: { contentType } });
+  }
+  return json({ url: `${url.origin}/v1/covers/${id}` });
+}
+
+async function getCover(env, id) {
+  const obj = await env.BADGE_IMAGES.get(`covers/${id}`);
+  if (!obj) throw new HttpError(404, 'No such cover.');
+  return new Response(obj.body, {
+    headers: {
+      'content-type': obj.httpMetadata?.contentType || 'image/jpeg',
+      'cache-control': 'public, max-age=31536000, immutable',
+      'x-content-type-options': 'nosniff',
+    },
+  });
 }
 
 function secretMatches(want, got) {
